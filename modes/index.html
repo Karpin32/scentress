@@ -1,0 +1,117 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>센트리스 · 모드 선택</title><style>:root, :root * {
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;
+  user-select:none;
+}
+
+:root {
+  --game-visible-width:100vw;
+  --game-visible-height:100vh;
+  --game-visible-left:0px;
+  --game-visible-top:0px;
+  --game-safe-left:max(2px,env(safe-area-inset-left,0px));
+  --game-safe-right:max(2px,env(safe-area-inset-right,0px));
+  --game-safe-top:max(3px,env(safe-area-inset-top,0px));
+  --game-safe-bottom:max(3px,env(safe-area-inset-bottom,0px));
+  --game-usable-width:max(0px,calc(var(--game-visible-width) - var(--game-safe-left) - var(--game-safe-right)));
+  --game-usable-height:max(0px,calc(var(--game-visible-height) - var(--game-safe-top) - var(--game-safe-bottom)));
+  --game-center-x:calc(var(--game-visible-left) + var(--game-safe-left) + var(--game-usable-width) / 2);
+  --game-center-y:calc(var(--game-visible-top) + var(--game-safe-top) + var(--game-usable-height) / 2);
+}
+@supports (height:100dvh) {
+  :root {
+    --game-visible-width:100dvw;
+    --game-visible-height:100dvh;
+  }
+}
+body.game-rotated { overflow:hidden; }
+.fullscreen-toggle {
+  display:grid;
+  place-items:center;
+  flex:none;
+  width:clamp(26px,4.4cqw,36px);
+  height:clamp(26px,4.4cqw,36px);
+  min-width:0;
+  min-height:0;
+  padding:0;
+  border:1px solid #aa86b1;
+  border-radius:8px;
+  background:#281b38eb;
+  color:#fff1d4;
+  font:700 clamp(16px,2.7cqw,21px)/1 system-ui;
+  touch-action:manipulation;
+  cursor:pointer;
+  z-index:8;
+}
+.fullscreen-toggle[aria-pressed=true] { border-color:#ffda89; color:#ffda89; }
+.fullscreen-toggle:focus-visible { outline:2px solid #ffda89; outline-offset:2px; }
+
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:#21152f}
+main{--menu-width:var(--game-usable-width);--menu-height:var(--game-usable-height);
+width:min(var(--menu-width),calc(var(--menu-height) * 1857 / 847));
+aspect-ratio:1857/847;position:fixed;left:var(--game-center-x);top:var(--game-center-y);
+transform:translate(-50%,-50%);container-type:inline-size;
+background:var(--scene) center/100% 100% no-repeat;color:#ffe9b4}
+body.game-rotated main{--menu-width:var(--game-usable-height);--menu-height:var(--game-usable-width);
+transform:translate(-50%,-50%) rotate(90deg)}
+main > .fullscreen-toggle{position:absolute;top:clamp(4px,1.4cqw,12px);right:clamp(4px,1.4cqw,12px)}
+.hotspot{position:absolute;display:grid;place-items:center;background:transparent;border:0;padding:0;
+border-radius:1.8cqw;color:inherit;cursor:pointer;text-decoration:none}
+@media (pointer:coarse) {
+  .hotspot::before{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:max(100%,32px);height:max(100%,32px)}
+}
+.hotspot:focus-visible,.tile:focus-visible{outline:.3cqw solid #fff0a3;outline-offset:.15cqw}
+.hotspot[aria-pressed=true],.tile[aria-pressed=true]{outline:.32cqw solid #fff4a1;box-shadow:0 0 1.4cqw #ffca5c}
+.hotspot:disabled{background:#21152f73;cursor:default}
+.back{left:1.6%;top:2.2%;width:7%;height:10.4%}
+.start{left:35.2%;top:78.7%;width:29.6%;height:14.7%}
+.heading{position:absolute;left:24%;right:24%;top:1%;margin:0;text-align:center;background:#263f94;
+border-radius:2cqw;font:900 4.35cqw system-ui;line-height:1.25;color:#ffe2a0;text-shadow:0 .2cqw #871d41}
+.tank{position:absolute;left:11.2%;top:27.1%;width:18.2%;height:36.7%;border-radius:2.2cqw;
+background:linear-gradient(#57264d44,#33183277),url('../free-practice/assets/sphinx-runaway-arch-background.webp') center/cover;
+display:grid;place-items:center}
+.tank img{width:74%;height:86%;object-fit:contain;filter:drop-shadow(0 .45cqw .3cqw #2b193b99)}
+.name{position:absolute;left:16%;width:9%;top:65.2%;text-align:center;background:#60253d;
+font:900 2.4cqw system-ui;color:#ffe7a7}
+.map-note{position:absolute;top:71.95%;left:30.2%;width:37.55%;margin:0;text-align:center;
+font:700 clamp(7px,.95cqw,18px)/1 system-ui;color:#ffe7ae;text-shadow:0 .08cqw .16cqw #3c1628;pointer-events:none}
+main > .menu-decoration {background-image:url(scentress-mode-pulse-background.png)}
+.menu-decoration .single-card-base {
+  background:linear-gradient(#303849,#232a3a 72%,#272f3f);
+}
+.menu-decoration .single-card-label {
+  filter:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='label' color-interpolation-filters='sRGB'%3E%3CfeColorMatrix type='saturate' values='0' result='gray'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 6 0 0 0 -2.72'/%3E%3CfeComposite in='SourceGraphic' operator='in'/%3E%3C/filter%3E%3C/svg%3E#label") drop-shadow(0 .10cqw .10cqw #131a26);
+}
+.menu-decoration .single-card-frame {
+  background:none;border:.21cqw solid #c5cedb;box-sizing:border-box;
+}
+.menu-decoration .single-card-rule {background:#c5cedb}
+
+.menu-decoration .single-card-base {background:linear-gradient(#73364b,#54243b)}
+.menu-decoration .single-card-frame {border-color:#edaf51;border-width:.24cqw}
+.menu-decoration .single-card-rule {background:#edaf51}
+
+.menu-decoration,.menu-decoration span {
+  position:absolute;inset:0;pointer-events:none;
+}
+.menu-decoration {background:url(../scentress-single-background.png) center/100% 100% no-repeat}
+.menu-decoration span {background:var(--menu-art) center/100% 100% no-repeat}
+.menu-decoration ~ .back,
+[data-practice-only] #setupPanel .practice-back {
+  display:grid;place-items:center;box-sizing:border-box;
+  border:.14cqw solid #ffc76c;border-radius:999px;
+  background:linear-gradient(155deg,#813a53,#512338 70%);
+  box-shadow:inset 0 0 0 .07cqw #ffdc9470,0 .19cqw .29cqw #2a112d85;
+}
+.menu-decoration ~ .back::after,
+[data-practice-only] #setupPanel .practice-back::after {
+  content:"";width:42%;height:42%;background:#ffe2a1;
+  clip-path:polygon(0 50%,37% 0,52% 0,62% 18%,43% 39%,91% 39%,100% 49%,
+    100% 65%,91% 74%,43% 74%,62% 91%,51% 100%,37% 100%);
+  pointer-events:none;
+}
+[data-practice-only] #setupPanel .practice-back:focus-visible {
+  outline:.3cqw solid #fff0a3;outline-offset:.15cqw;
+}
+</style><script defer src="../viewport-fit.js"></script><main aria-label="모드 선택" style="--scene:url(scentress-mode-select-final.png)"><div class="menu-decoration" aria-hidden="true" style="--menu-art:url(scentress-mode-select-final.png)"><span class="single-card-base" style="inset:13.596% 50.600% 17.982% 15.200%;border-radius:4.00cqw"></span><span style="inset:13.596% 50.600% 35.526% 15.200%;border-radius:4.00cqw 4.00cqw 0 0;background:url(scentress-mode-single-pulse-card.png) center 3%/103% 140% no-repeat"></span><span class="single-card-label" style="clip-path:inset(65.789% 53.800% 21.930% 18.400%)"></span><span class="single-card-rule" style="inset:64.474% 50.600% auto 15.200%;height:.24cqw"></span><span class="single-card-frame" style="inset:13.596% 50.600% 17.982% 15.200%;border-radius:4.00cqw"></span><span class="single-card-base" style="inset:13.596% 15.000% 17.982% 50.400%;border-radius:4.00cqw"></span><span style="clip-path:inset(13.596% 15.000% 35.526% 50.400% round 4.00cqw 4.00cqw 0 0);background-size:107.453% 108.411%;background-position:67.700% 36.209%"></span><span style="inset:auto;left:78.9725%;top:37.1446%;width:2.5460%;height:5.6318%;transform:translate(-50%,-50%) scaleX(-1);border-radius:50%;background:url(../free-practice/assets/scentress-captain-tank-sprite.webp) 24.4% 40.8%/500% 481.11% no-repeat"></span><span class="single-card-label" style="clip-path:inset(65.789% 18.200% 21.930% 53.600%)"></span><span class="single-card-rule" style="inset:64.474% 15.000% auto 50.400%;height:.24cqw"></span><span class="single-card-frame" style="inset:13.596% 15.000% 17.982% 50.400%;border-radius:4.00cqw"></span></div><button id="full" class="fullscreen-toggle" type="button" aria-label="전체화면"><span aria-hidden="true">⛶</span></button><a class="hotspot back" href="../start/" aria-label="뒤로가기"></a><a class="hotspot" aria-label="싱글" href="../single/"  style="left:15.4%;top:14.2%;width:33.8%;height:67%"></a><a class="hotspot" aria-label="멀티" href="../multi/"  style="left:50.8%;top:14.2%;width:33.6%;height:67%"></a></main></html>

@@ -1,0 +1,204 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>센트리스 · vs AI</title><style>:root, :root * {
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;
+  user-select:none;
+}
+
+:root {
+  --game-visible-width:100vw;
+  --game-visible-height:100vh;
+  --game-visible-left:0px;
+  --game-visible-top:0px;
+  --game-safe-left:max(2px,env(safe-area-inset-left,0px));
+  --game-safe-right:max(2px,env(safe-area-inset-right,0px));
+  --game-safe-top:max(3px,env(safe-area-inset-top,0px));
+  --game-safe-bottom:max(3px,env(safe-area-inset-bottom,0px));
+  --game-usable-width:max(0px,calc(var(--game-visible-width) - var(--game-safe-left) - var(--game-safe-right)));
+  --game-usable-height:max(0px,calc(var(--game-visible-height) - var(--game-safe-top) - var(--game-safe-bottom)));
+  --game-center-x:calc(var(--game-visible-left) + var(--game-safe-left) + var(--game-usable-width) / 2);
+  --game-center-y:calc(var(--game-visible-top) + var(--game-safe-top) + var(--game-usable-height) / 2);
+}
+@supports (height:100dvh) {
+  :root {
+    --game-visible-width:100dvw;
+    --game-visible-height:100dvh;
+  }
+}
+body.game-rotated { overflow:hidden; }
+.fullscreen-toggle {
+  display:grid;
+  place-items:center;
+  flex:none;
+  width:clamp(26px,4.4cqw,36px);
+  height:clamp(26px,4.4cqw,36px);
+  min-width:0;
+  min-height:0;
+  padding:0;
+  border:1px solid #aa86b1;
+  border-radius:8px;
+  background:#281b38eb;
+  color:#fff1d4;
+  font:700 clamp(16px,2.7cqw,21px)/1 system-ui;
+  touch-action:manipulation;
+  cursor:pointer;
+  z-index:8;
+}
+.fullscreen-toggle[aria-pressed=true] { border-color:#ffda89; color:#ffda89; }
+.fullscreen-toggle:focus-visible { outline:2px solid #ffda89; outline-offset:2px; }
+
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:#21152f}
+main{--menu-width:var(--game-usable-width);--menu-height:var(--game-usable-height);
+width:min(var(--menu-width),calc(var(--menu-height) * 1857 / 847));
+aspect-ratio:1857/847;position:fixed;left:var(--game-center-x);top:var(--game-center-y);
+transform:translate(-50%,-50%);container-type:inline-size;
+background:var(--scene) center/100% 100% no-repeat;color:#ffe9b4}
+body.game-rotated main{--menu-width:var(--game-usable-height);--menu-height:var(--game-usable-width);
+transform:translate(-50%,-50%) rotate(90deg)}
+main > .fullscreen-toggle{position:absolute;top:clamp(4px,1.4cqw,12px);right:clamp(4px,1.4cqw,12px)}
+.hotspot{position:absolute;display:grid;place-items:center;background:transparent;border:0;padding:0;
+border-radius:1.8cqw;color:inherit;cursor:pointer;text-decoration:none}
+@media (pointer:coarse) {
+  .hotspot::before{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:max(100%,32px);height:max(100%,32px)}
+}
+.hotspot:focus-visible,.tile:focus-visible{outline:.3cqw solid #fff0a3;outline-offset:.15cqw}
+.hotspot[aria-pressed=true],.tile[aria-pressed=true]{outline:.32cqw solid #fff4a1;box-shadow:0 0 1.4cqw #ffca5c}
+.hotspot:disabled{background:#21152f73;cursor:default}
+.back{left:1.6%;top:2.2%;width:7%;height:10.4%}
+.start{left:35.2%;top:78.7%;width:29.6%;height:14.7%}
+.heading{position:absolute;left:24%;right:24%;top:1%;margin:0;text-align:center;background:#263f94;
+border-radius:2cqw;font:900 4.35cqw system-ui;line-height:1.25;color:#ffe2a0;text-shadow:0 .2cqw #871d41}
+.tank{position:absolute;left:11.2%;top:27.1%;width:18.2%;height:36.7%;border-radius:2.2cqw;
+background:linear-gradient(#57264d44,#33183277),url('../free-practice/assets/sphinx-runaway-arch-background.webp') center/cover;
+display:grid;place-items:center}
+.tank img{width:74%;height:86%;object-fit:contain;filter:drop-shadow(0 .45cqw .3cqw #2b193b99)}
+.name{position:absolute;left:16%;width:9%;top:65.2%;text-align:center;background:#60253d;
+font:900 2.4cqw system-ui;color:#ffe7a7}
+.map-note{position:absolute;top:71.95%;left:30.2%;width:37.55%;margin:0;text-align:center;
+font:700 clamp(7px,.95cqw,18px)/1 system-ui;color:#ffe7ae;text-shadow:0 .08cqw .16cqw #3c1628;pointer-events:none}
+
+.ai-menu-title {position:absolute;margin:0;pointer-events:none}
+.ai-menu-title img {display:block;width:100%;height:auto}
+.menu-decoration .middle-valley-plate {
+  background:url(middle-valley-plate.png) center/100% 100% no-repeat;
+  mask-image:linear-gradient(90deg,transparent 5%,#000 19% 77%,transparent 94%),
+    linear-gradient(transparent 3%,#000 12% 87%,transparent 99%);
+  mask-composite:intersect;
+}
+.menu-decoration .middle-gyaru-tank {
+  background:url(../free-practice/assets/scentress-gyaru-tank-sprite.webp) center bottom/contain no-repeat;
+}
+.menu-decoration .advanced-canyon-plate {
+  background:url(advanced-canyon-plate.png) center/100% 100% no-repeat;
+  mask-image:linear-gradient(90deg,transparent 8%,#000 18% 79%,transparent 93%),
+    linear-gradient(transparent 6%,#000 15% 85%,transparent 96%);
+  mask-composite:intersect;
+}
+.menu-decoration .advanced-captain-tank {
+  background:url(../free-practice/assets/scentress-captain-tank-sprite.webp) center bottom/contain no-repeat;
+}
+.ai-menu-card-label {
+  position:absolute;top:71.05%;transform:translate(-50%,-50%);pointer-events:none;
+  color:#e1e4e8;font:900 4cqw/1.12 system-ui;white-space:nowrap;
+  text-shadow:0 .10cqw .12cqw #131a26;
+}
+.hotspot[data-level][aria-pressed=true] {
+  outline:none;box-shadow:none;
+}
+.hotspot[data-level][aria-pressed=true]::after {
+  content:"✓";position:absolute;top:6%;right:7%;width:2.65cqw;aspect-ratio:1;
+  display:grid;place-items:center;border:.1cqw solid #bdcadd;border-radius:50%;
+  background:#303851;color:#f1f3f7;font:900 1.65cqw/1 system-ui;
+  box-shadow:0 .12cqw .25cqw #29142a80;pointer-events:none;
+}
+.hotspot[data-level]:focus-visible {
+  outline:.23cqw solid #fff0a3;outline-offset:-.48cqw;
+}
+.menu-decoration .single-card-frame {border-width:.24cqw}
+.menu-decoration .start-rim::before {
+  content:"";position:absolute;inset:.37cqw .65cqw;border-radius:inherit;
+  background:linear-gradient(#293141,#1c2432);
+}
+.menu-decoration .start-art {
+  mask-image:linear-gradient(90deg,#000 43.5%,transparent 43.5% 56.5%,#000 56.5%)
+}
+#start {
+  color:#e1e4e8;font:900 2.55cqw/1.1 system-ui;letter-spacing:.07em;
+  text-shadow:0 .10cqw .15cqw #131a26;
+}
+#start:disabled {background:transparent;color:#a4aab5}
+main:has(#start:disabled) .start-art {opacity:.72}
+
+.menu-decoration,.menu-decoration span {
+  position:absolute;inset:0;pointer-events:none;
+}
+.menu-decoration {background:url(../scentress-single-dearest-background.png) center/100% 100% no-repeat}
+.menu-decoration span {background:var(--menu-art) center/100% 100% no-repeat}
+.menu-decoration ~ .back,
+[data-practice-only] #setupPanel .practice-back {
+  display:grid;place-items:center;box-sizing:border-box;
+  border:.14cqw solid #ffc76c;border-radius:999px;
+  background:linear-gradient(155deg,#813a53,#512338 70%);
+  box-shadow:inset 0 0 0 .07cqw #ffdc9470,0 .19cqw .29cqw #2a112d85;
+}
+.menu-decoration ~ .back::after,
+[data-practice-only] #setupPanel .practice-back::after {
+  content:"";width:42%;height:42%;background:#ffe2a1;
+  clip-path:polygon(0 50%,37% 0,52% 0,62% 18%,43% 39%,91% 39%,100% 49%,
+    100% 65%,91% 74%,43% 74%,62% 91%,51% 100%,37% 100%);
+  pointer-events:none;
+}
+[data-practice-only] #setupPanel .practice-back:focus-visible {
+  outline:.3cqw solid #fff0a3;outline-offset:.15cqw;
+}
+
+.menu-decoration .slate-trim {
+  filter:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='slate' color-interpolation-filters='sRGB'%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='1.03' intercept='-0.045'/%3E%3CfeFuncG type='linear' slope='1.02' intercept='-0.018'/%3E%3CfeFuncB type='linear' slope='0.96' intercept='0.057'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3C/svg%3E#slate") brightness(var(--art-brightness,1));
+}
+.menu-decoration .start-rim {
+  border-radius:999px;
+  border:.15cqw solid #c5cedd;
+  background:linear-gradient(#414b5d,#202736);
+  box-shadow:inset 0 0 0 .10cqw #687589,0 .15cqw .3cqw #18223590;
+}
+.menu-decoration .picture-rim {
+  box-sizing:border-box;
+  background:none;
+  border:.22cqw solid #c5cedb;
+  box-shadow:0 0 0 .17cqw #384252,inset 0 0 0 .055cqw #e9eef5;
+}
+main[data-mode] .tank, main[data-mode] .random-opponent, main[data-mode] .map-art,
+[data-practice-only] .practice-card .practice-art {
+  box-sizing:border-box;
+  outline:.22cqw solid #c5cedb;outline-offset:-.22cqw;
+}
+.menu-decoration ~ .back,
+[data-practice-only] #setupPanel .practice-back {
+  border-color:#bfc9da;background:linear-gradient(155deg,#43516b,#222c42 72%);
+  box-shadow:inset 0 0 0 .07cqw #e2e8f070,0 .19cqw .29cqw #18223585;
+}
+.menu-decoration ~ .back::after,
+[data-practice-only] #setupPanel .practice-back::after {background:#f1f3f7}
+
+.menu-decoration .single-card-base {
+  background:linear-gradient(#303849,#232a3a 72%,#272f3f);
+}
+.menu-decoration .single-card-label {
+  filter:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='label' color-interpolation-filters='sRGB'%3E%3CfeColorMatrix type='saturate' values='0' result='gray'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 6 0 0 0 -2.72'/%3E%3CfeComposite in='gray' operator='in'/%3E%3C/filter%3E%3C/svg%3E#label") drop-shadow(0 .10cqw .10cqw #131a26);
+}
+.menu-decoration .single-card-frame {
+  background:none;border:.21cqw solid #c5cedb;box-sizing:border-box;
+}
+.menu-decoration .single-card-rule {background:#c5cedb}
+</style><script defer src="../viewport-fit.js"></script><main aria-label="vs AI" style="--scene:url(scentress-vs-ai-difficulty-final.png)"><div class="menu-decoration" aria-hidden="true" style="--menu-art:url(scentress-vs-ai-difficulty-final.png)"><span class="single-card-base" style="inset:17.105% 63.200% 21.491% 13.200%;border-radius:3.60cqw"></span><span style="clip-path:inset(17.105% 63.200% 35.965% 13.200% round 3.60cqw 3.60cqw 0 0);background-size:107.273% 111.458%;background-position:25.000% 38.437%"></span><span class="single-card-label" style="clip-path:inset(66.228% 65.200% 24.561% 15.200%);mask-image:linear-gradient(90deg,#000 19.3%,transparent 19.3% 30.7%,#000 30.7%)"></span><span class="single-card-rule" style="inset:64.035% 63.200% auto 13.200%;height:.24cqw"></span><span class="single-card-frame" style="inset:17.105% 63.200% 21.491% 13.200%;border-radius:3.60cqw"></span><span class="single-card-base" style="inset:17.105% 38.400% 21.491% 38.200%;border-radius:3.60cqw"></span><span style="clip-path:inset(17.105% 38.400% 35.965% 38.200% round 3.60cqw 3.60cqw 0 0);background-size:107.339% 111.458%;background-position:49.900% 38.437%"></span><span class="middle-valley-plate" style="inset:auto;left:38.4633%;top:16.6256%;width:24.1297%;height:47.0543%"></span><span class="middle-gyaru-tank" style="inset:auto;left:43.0635%;top:24.0518%;width:14.6398%;height:32.9249%"></span><span class="single-card-label" style="clip-path:inset(66.228% 40.400% 24.561% 40.200%);mask-image:linear-gradient(90deg,#000 44.199999999999996%,transparent 44.199999999999996% 55.6%,#000 55.6%)"></span><span class="single-card-rule" style="inset:64.035% 38.400% auto 38.200%;height:.24cqw"></span><span class="single-card-frame" style="inset:17.105% 38.400% 21.491% 38.200%;border-radius:3.60cqw"></span><span class="single-card-base" style="inset:17.105% 13.400% 21.491% 63.000%;border-radius:3.60cqw"></span><span style="clip-path:inset(17.105% 13.400% 35.965% 63.000% round 3.60cqw 3.60cqw 0 0);background-size:107.273% 111.458%;background-position:74.800% 38.437%"></span><span class="advanced-canyon-plate" style="inset:auto;left:62.6825%;top:16.6256%;width:23.8255%;height:47.0543%"></span><span class="advanced-captain-tank" style="inset:auto;left:67.2510%;top:24.6433%;width:14.1681%;height:30.8876%"></span><span class="single-card-label" style="clip-path:inset(66.228% 15.400% 24.561% 65.000%);mask-image:linear-gradient(90deg,#000 69.1%,transparent 69.1% 80.5%,#000 80.5%)"></span><span class="single-card-rule" style="inset:64.035% 13.400% auto 63.000%;height:.24cqw"></span><span class="single-card-frame" style="inset:17.105% 13.400% 21.491% 63.000%;border-radius:3.60cqw"></span><span class="start-rim" style="inset:82.018% 39.400% 8.772% 39.200%"></span><span class="single-card-label start-art" style="clip-path:inset(83.333% 40.400% 10.088% 40.200% round 1.50cqw)"></span></div><button id="full" class="fullscreen-toggle" type="button" aria-label="전체화면"><span aria-hidden="true">⛶</span></button><h1 class="ai-menu-title" style="left:41.1860%;top:1.2972%;width:15.5795%"><img src="vs-ai-heading.png" alt="vs AI"></h1><a class="hotspot back" href="../single/" aria-label="싱글 메뉴로"></a><button class="hotspot" aria-label="초급" type="button" data-level="0" aria-pressed="false" style="left:13.1%;top:16.8%;width:24%;height:62%"></button><button class="hotspot" aria-label="중급" type="button" data-level="1" aria-pressed="false" style="left:38.2%;top:16.8%;width:24%;height:62%"></button><button class="hotspot" aria-label="고급" type="button" data-level="2" aria-pressed="false" style="left:62.9%;top:16.8%;width:24%;height:62%"></button><span class="ai-menu-card-label" aria-hidden="true" style="left:25.0%">초급</span><span class="ai-menu-card-label" aria-hidden="true" style="left:49.9%">중급</span><span class="ai-menu-card-label" aria-hidden="true" style="left:74.8%">고급</span><button class="hotspot start" style="left:39%;width:22%;top:81.5%;height:10.2%" id="start" disabled>START</button></main>
+<script>
+let selected;
+const buttons = [...document.querySelectorAll('[data-level]')];
+const start = document.querySelector('#start');
+for (const button of buttons) button.onclick = () => {
+  selected = button;
+  for (const item of buttons) item.setAttribute('aria-pressed', String(item === button));
+  start.disabled = false;
+};
+start.onclick = () => { if (selected) window.gameFullscreen.navigate('../vs-ai-setup/?level=' + selected.dataset.level); };
+</script></html>

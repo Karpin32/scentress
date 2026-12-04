@@ -1,0 +1,304 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>센트리스 · vs AI 전투 준비</title><style>:root, :root * {
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;
+  user-select:none;
+}
+
+:root {
+  --game-visible-width:100vw;
+  --game-visible-height:100vh;
+  --game-visible-left:0px;
+  --game-visible-top:0px;
+  --game-safe-left:max(2px,env(safe-area-inset-left,0px));
+  --game-safe-right:max(2px,env(safe-area-inset-right,0px));
+  --game-safe-top:max(3px,env(safe-area-inset-top,0px));
+  --game-safe-bottom:max(3px,env(safe-area-inset-bottom,0px));
+  --game-usable-width:max(0px,calc(var(--game-visible-width) - var(--game-safe-left) - var(--game-safe-right)));
+  --game-usable-height:max(0px,calc(var(--game-visible-height) - var(--game-safe-top) - var(--game-safe-bottom)));
+  --game-center-x:calc(var(--game-visible-left) + var(--game-safe-left) + var(--game-usable-width) / 2);
+  --game-center-y:calc(var(--game-visible-top) + var(--game-safe-top) + var(--game-usable-height) / 2);
+}
+@supports (height:100dvh) {
+  :root {
+    --game-visible-width:100dvw;
+    --game-visible-height:100dvh;
+  }
+}
+body.game-rotated { overflow:hidden; }
+.fullscreen-toggle {
+  display:grid;
+  place-items:center;
+  flex:none;
+  width:clamp(26px,4.4cqw,36px);
+  height:clamp(26px,4.4cqw,36px);
+  min-width:0;
+  min-height:0;
+  padding:0;
+  border:1px solid #aa86b1;
+  border-radius:8px;
+  background:#281b38eb;
+  color:#fff1d4;
+  font:700 clamp(16px,2.7cqw,21px)/1 system-ui;
+  touch-action:manipulation;
+  cursor:pointer;
+  z-index:8;
+}
+.fullscreen-toggle[aria-pressed=true] { border-color:#ffda89; color:#ffda89; }
+.fullscreen-toggle:focus-visible { outline:2px solid #ffda89; outline-offset:2px; }
+
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:#21152f}
+main{--menu-width:var(--game-usable-width);--menu-height:var(--game-usable-height);
+width:min(var(--menu-width),calc(var(--menu-height) * 1857 / 847));
+aspect-ratio:1857/847;position:fixed;left:var(--game-center-x);top:var(--game-center-y);
+transform:translate(-50%,-50%);container-type:inline-size;
+background:var(--scene) center/100% 100% no-repeat;color:#ffe9b4}
+body.game-rotated main{--menu-width:var(--game-usable-height);--menu-height:var(--game-usable-width);
+transform:translate(-50%,-50%) rotate(90deg)}
+main > .fullscreen-toggle{position:absolute;top:clamp(4px,1.4cqw,12px);right:clamp(4px,1.4cqw,12px)}
+.hotspot{position:absolute;display:grid;place-items:center;background:transparent;border:0;padding:0;
+border-radius:1.8cqw;color:inherit;cursor:pointer;text-decoration:none}
+@media (pointer:coarse) {
+  .hotspot::before{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:max(100%,32px);height:max(100%,32px)}
+}
+.hotspot:focus-visible,.tile:focus-visible{outline:.3cqw solid #fff0a3;outline-offset:.15cqw}
+.hotspot[aria-pressed=true],.tile[aria-pressed=true]{outline:.32cqw solid #fff4a1;box-shadow:0 0 1.4cqw #ffca5c}
+.hotspot:disabled{background:#21152f73;cursor:default}
+.back{left:1.6%;top:2.2%;width:7%;height:10.4%}
+.start{left:35.2%;top:78.7%;width:29.6%;height:14.7%}
+.heading{position:absolute;left:24%;right:24%;top:1%;margin:0;text-align:center;background:#263f94;
+border-radius:2cqw;font:900 4.35cqw system-ui;line-height:1.25;color:#ffe2a0;text-shadow:0 .2cqw #871d41}
+.tank{position:absolute;left:11.2%;top:27.1%;width:18.2%;height:36.7%;border-radius:2.2cqw;
+background:linear-gradient(#57264d44,#33183277),url('../free-practice/assets/sphinx-runaway-arch-background.webp') center/cover;
+display:grid;place-items:center}
+.tank img{width:74%;height:86%;object-fit:contain;filter:drop-shadow(0 .45cqw .3cqw #2b193b99)}
+.name{position:absolute;left:16%;width:9%;top:65.2%;text-align:center;background:#60253d;
+font:900 2.4cqw system-ui;color:#ffe7a7}
+.map-note{position:absolute;top:71.95%;left:30.2%;width:37.55%;margin:0;text-align:center;
+font:700 clamp(7px,.95cqw,18px)/1 system-ui;color:#ffe7ae;text-shadow:0 .08cqw .16cqw #3c1628;pointer-events:none}
+
+.name,.map-choice{--label-fill:#2a3040;background:var(--label-fill);
+box-shadow:0 0 .34cqw .16cqw var(--label-fill)}
+.tank img.random,.random-opponent{width:100%;height:100%;border-radius:inherit;object-fit:fill;filter:none}
+.tank img.random{transform:scaleX(-1)}
+.tank:has(img.random)::after {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:url(random-tank.webp) center/100% 100% no-repeat;
+  mask-image:radial-gradient(ellipse 19% 26% at 54.5% 57.5%,black 76%,transparent 100%);
+  transform:translateX(-8%);
+}
+.random-opponent{position:absolute;left:68.7%;top:26.8%;width:20%;height:38%;border-radius:1.5cqw}
+main[data-mode=ai] .tank{width:20%;top:26%;height:38.8%}
+main[data-mode=ai] .random-opponent{top:26%;height:38.8%}
+.map-art{position:absolute;top:26.7%;left:30.9%;width:36.4%;height:38.4%;
+object-fit:contain;background:#303851;border-radius:1.6cqw;padding:.25cqw}
+main[data-mode=ai] .map-art{left:32.4%;width:34.9%}
+.map-art[hidden]{display:none}
+.map-choice{position:absolute;top:66%;left:34%;width:30%;height:6.3%;
+text-align:center;font:900 2.3cqw/1.2 system-ui;color:#ffe7a7}
+.map-arrow{color:#ffe7a7;font:900 2.5cqw/1 system-ui}
+main[data-mode] .tank{left:11.000%;top:27.632%;width:20.200%;height:36.842%;border-radius:2.00cqw}
+main[data-mode] .map-art{left:32.800%;top:27.632%;width:34.200%;height:36.842%;border-radius:2.00cqw}
+main[data-mode] .random-opponent{left:68.800%;top:27.632%;width:20.200%;height:36.842%;border-radius:2.00cqw}
+main[data-mode] .map-art{padding:0;background:#252c3c}
+.character-card-title {
+  position:absolute;transform:translate(-50%,-50%);width:9%;text-align:center;
+  background:var(--label-heading,#2a3040);color:#ffe7ae;font:900 2.35cqw/1.12 system-ui;
+  box-shadow:0 0 .34cqw .16cqw var(--label-heading,#2a3040);
+  text-shadow:0 .11cqw .12cqw #3b1726;
+}
+main[data-mode=challenge] .character-card-title {--label-heading:#303646}
+main[data-mode=ai] {--character-center:21.1%;--map-center:49.9%;--opponent-center:78.8%;}
+
+main[data-mode=ai] .heading {
+  top:1.3%;display:flex;align-items:center;justify-content:center;gap:1.25cqw;
+  height:4.4cqw;white-space:nowrap;pointer-events:none;
+}
+main[data-mode=ai] .heading img {display:block;height:100%;width:auto}
+
+main[data-mode] .heading {background:none;border-radius:0}
+main[data-mode] .heading.art-title {color:transparent;text-shadow:none}
+main[data-mode] .title-art {display:none}
+main[data-mode].show-title-art .title-art {display:block}
+
+.menu-decoration .single-card-base {
+  background:linear-gradient(#303849,#232a3a 72%,#272f3f);
+}
+.menu-decoration .single-card-label {
+  filter:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='label' color-interpolation-filters='sRGB'%3E%3CfeColorMatrix type='saturate' values='0' result='gray'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 6 0 0 0 -2.72'/%3E%3CfeComposite in='gray' operator='in'/%3E%3C/filter%3E%3C/svg%3E#label") drop-shadow(0 .10cqw .10cqw #131a26);
+}
+.menu-decoration .single-card-frame {
+  background:none;border:.21cqw solid #c5cedb;box-sizing:border-box;
+}
+.menu-decoration .single-card-rule {background:#c5cedb}
+
+main[data-mode=ai] .single-card-base {background:#282e3d}
+main[data-mode=ai] .single-card-frame {border-width:.22cqw}
+main[data-mode=ai] .picture-rim {z-index:1;border:.16cqw solid #d3d8df;box-shadow:none}
+main[data-mode=ai] :is(.tank,.random-opponent,.map-art) {outline:none}
+main[data-mode=ai] .tank {
+  overflow:hidden;
+  grid-template:minmax(0,1fr) / minmax(0,1fr);
+}
+main[data-mode=ai] .tank:has(img.random)::after {background-image:url(../challenge-setup/random-tank-tight.webp)}
+main[data-mode=ai] .start-rim {
+  border:.18cqw solid #c5cedb;background:linear-gradient(#303a4b,#1c2431);
+  box-shadow:inset 0 0 0 .47cqw #435064,inset 0 .58cqw .22cqw #11172290,0 .19cqw .24cqw #11182480;
+}
+.menu-decoration .start-art {mask-image:linear-gradient(90deg,transparent 39%,#000 39% 61%,transparent 61%)}
+main[data-mode=ai] :is(.character-card-title,.name,.map-choice) {
+  background:none;box-shadow:none;text-shadow:none;text-align:center;
+  transform:translate(-50%,-50%);
+}
+main[data-mode=ai] .character-card-title {top:21.9%;left:var(--character-center)}
+main[data-mode=ai] .tank-title::before,
+main[data-mode=ai] .tank-title::after {
+  content:"";position:absolute;top:50%;width:1.7cqw;aspect-ratio:1;
+  transform:translateY(-50%);
+  background:conic-gradient(from 0deg,#b4bbc5 25%,#f3f5f7 0 50%,#9da6b3 0 75%,#fff 0);
+  clip-path:polygon(50% 0,57% 22%,66% 34%,78% 43%,100% 50%,78% 57%,66% 66%,
+    57% 78%,50% 100%,43% 78%,34% 66%,22% 57%,0 50%,22% 43%,34% 34%,43% 22%);
+}
+main[data-mode=ai] .tank-title::before {right:112%}
+main[data-mode=ai] .tank-title::after {left:112%}
+main[data-mode=ai] :is(#previous,#next)::after {
+  content:"";width:1.62cqw;height:2.15cqw;background:#ffe7ae;
+  clip-path:polygon(0 0,100% 50%,0 100%);
+}
+main[data-mode=ai] #previous::after {transform:scaleX(-1)}
+main[data-mode=ai] .map-title {left:var(--map-center)}
+main[data-mode=ai] .opponent-title {left:var(--opponent-center)}
+main[data-mode=ai] :is(.name,.map-choice) {
+  top:70.4%;height:auto;font:900 2.4cqw/1.2 system-ui;
+}
+main[data-mode=ai] .name {width:12%;left:var(--character-center)}
+main[data-mode=ai] .map-choice {left:var(--map-center)}
+main[data-mode=ai] .start {
+  color:#e1e4e8;text-shadow:0 .10cqw .12cqw #131a26;
+  left:35.2%;width:29.8%;top:79.386%;height:14.474%;
+  font:900 3.3cqw/1.2 system-ui;
+}
+main[data-mode=ai] .opponent-name {left:var(--opponent-center);color:#ffe7ae}
+
+.menu-decoration,.menu-decoration span {
+  position:absolute;inset:0;pointer-events:none;
+}
+.menu-decoration {background:url(../scentress-single-dearest-background.png) center/100% 100% no-repeat}
+.menu-decoration span {background:var(--menu-art) center/100% 100% no-repeat}
+.menu-decoration ~ .back,
+[data-practice-only] #setupPanel .practice-back {
+  display:grid;place-items:center;box-sizing:border-box;
+  border:.14cqw solid #ffc76c;border-radius:999px;
+  background:linear-gradient(155deg,#813a53,#512338 70%);
+  box-shadow:inset 0 0 0 .07cqw #ffdc9470,0 .19cqw .29cqw #2a112d85;
+}
+.menu-decoration ~ .back::after,
+[data-practice-only] #setupPanel .practice-back::after {
+  content:"";width:42%;height:42%;background:#ffe2a1;
+  clip-path:polygon(0 50%,37% 0,52% 0,62% 18%,43% 39%,91% 39%,100% 49%,
+    100% 65%,91% 74%,43% 74%,62% 91%,51% 100%,37% 100%);
+  pointer-events:none;
+}
+[data-practice-only] #setupPanel .practice-back:focus-visible {
+  outline:.3cqw solid #fff0a3;outline-offset:.15cqw;
+}
+
+.menu-decoration .slate-trim {
+  filter:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='slate' color-interpolation-filters='sRGB'%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='1.03' intercept='-0.045'/%3E%3CfeFuncG type='linear' slope='1.02' intercept='-0.018'/%3E%3CfeFuncB type='linear' slope='0.96' intercept='0.057'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3C/svg%3E#slate") brightness(var(--art-brightness,1));
+}
+.menu-decoration .start-rim {
+  border-radius:999px;
+  border:.15cqw solid #c5cedd;
+  background:linear-gradient(#414b5d,#202736);
+  box-shadow:inset 0 0 0 .10cqw #687589,0 .15cqw .3cqw #18223590;
+}
+.menu-decoration .picture-rim {
+  box-sizing:border-box;
+  background:none;
+  border:.22cqw solid #c5cedb;
+  box-shadow:0 0 0 .17cqw #384252,inset 0 0 0 .055cqw #e9eef5;
+}
+main[data-mode] .tank, main[data-mode] .random-opponent, main[data-mode] .map-art,
+[data-practice-only] .practice-card .practice-art {
+  box-sizing:border-box;
+  outline:.22cqw solid #c5cedb;outline-offset:-.22cqw;
+}
+.menu-decoration ~ .back,
+[data-practice-only] #setupPanel .practice-back {
+  border-color:#bfc9da;background:linear-gradient(155deg,#43516b,#222c42 72%);
+  box-shadow:inset 0 0 0 .07cqw #e2e8f070,0 .19cqw .29cqw #18223585;
+}
+.menu-decoration ~ .back::after,
+[data-practice-only] #setupPanel .practice-back::after {background:#f1f3f7}
+
+.menu-decoration .title-art {
+  --title-end:calc(100% - var(--title-trim,var(--title-right)));
+  --title-base:calc(100% - var(--title-bottom));
+  clip-path:polygon(var(--title-left) var(--title-top),var(--title-end) var(--title-top),
+    var(--title-end) var(--title-base),var(--title-gap-right,50%) var(--title-base),
+    var(--title-gap-right,50%) var(--title-gap-depth,var(--title-base)),
+    var(--title-gap-left,50%) var(--title-gap-depth,var(--title-base)),
+    var(--title-gap-left,50%) var(--title-base),var(--title-left) var(--title-base));
+  filter:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='ink' color-interpolation-filters='sRGB'%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 4 2 -6.1 0 0.72'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='1.65' intercept='-0.08'/%3E%3C/feComponentTransfer%3E%3CfeComposite in='SourceGraphic' operator='in'/%3E%3C/filter%3E%3C/svg%3E#ink")
+    drop-shadow(0 .16cqw .12cqw #542b42);
+}
+</style><script defer src="../viewport-fit.js"></script><main aria-label="vs AI 전투 준비" data-mode="ai" style="--scene:url(scentress-vs-ai-setup-preview.png)"><div class="menu-decoration" aria-hidden="true" style="--menu-art:url(scentress-vs-ai-setup-preview.png)"><span class="single-card-base" style="inset:16.228% 68.200% 23.684% 10.400%;border-radius:3.40cqw"></span><span class="single-card-frame" style="inset:16.228% 68.200% 23.684% 10.400%;border-radius:3.40cqw"></span><span class="single-card-base" style="inset:16.228% 32.000% 23.684% 31.800%;border-radius:3.40cqw"></span><span class="single-card-frame" style="inset:16.228% 32.000% 23.684% 31.800%;border-radius:3.40cqw"></span><span class="single-card-base" style="inset:16.228% 10.400% 23.684% 68.000%;border-radius:3.40cqw"></span><span class="single-card-frame" style="inset:16.228% 10.400% 23.684% 68.000%;border-radius:3.40cqw"></span><span style="clip-path:inset(27.632% 68.800% 35.526% 11.000% round 2.00cqw)"></span><span class="picture-rim" style="inset:27.632% 68.800% 35.526% 11.000%;border-radius:2.00cqw"></span><span style="clip-path:inset(27.632% 33.000% 35.526% 32.800% round 2.00cqw)"></span><span class="picture-rim" style="inset:27.632% 33.000% 35.526% 32.800%;border-radius:2.00cqw"></span><span style="clip-path:inset(27.632% 11.000% 35.526% 68.800% round 2.00cqw)"></span><span class="picture-rim" style="inset:27.632% 11.000% 35.526% 68.800%;border-radius:2.00cqw"></span><span class="start-rim" style="inset:79.386% 35.000% 6.140% 35.200%"></span><span class="title-art" style="--title-left:36.0%;--title-top:0.658%;--title-right:37.0%;--title-bottom:88.816%;--title-gap-left:47.5%;--title-gap-right:52.5%;--title-gap-depth:10.307%"></span></div><button id="full" class="fullscreen-toggle" type="button" aria-label="전체화면"><span aria-hidden="true">⛶</span></button><a class="hotspot back" href="../vs-ai/" aria-label="이전 화면"></a><span class="character-card-title tank-title">캐릭터</span><span class="character-card-title map-title">맵</span><span class="character-card-title opponent-title">상대</span><span class="name opponent-name">랜덤</span><h1 class="heading" id="heading"></h1><div class="tank"><img id="tankImage" class="random" src="../challenge-setup/random-tank-tight.webp" alt=""></div><img class="random-opponent" src="../challenge-setup/random-tank-tight.webp" alt="랜덤 상대 탱크"><output class="name" id="tankName" aria-live="polite"></output><img class="map-art" id="mapImage" alt="" hidden><output class="map-choice" id="mapName" aria-live="polite">랜덤</output><button type="button" class="hotspot map-arrow" style="left:32.8%;top:65.3%;width:3%;height:7.5%" id="previousMap" aria-label="이전 맵">◀</button><button type="button" class="hotspot map-arrow" style="left:64%;top:65.3%;width:3%;height:7.5%" id="nextMap" aria-label="다음 맵">▶</button><button class="hotspot" aria-label="이전 캐릭터" type="button" id="previous" style="left:11.9%;top:66%;width:4.1%;height:8.7%"></button><button class="hotspot" aria-label="다음 캐릭터" type="button" id="next" style="left:27.1%;top:66%;width:4.1%;height:8.7%"></button><button class="hotspot start" id="start" aria-label="대전 시작">대전 시작</button></main><script type="module">
+import { clearedStage, browserProgressStorage } from '../single-progress.mjs';
+import { singleTankIds, singleMapIds } from '../single-selection.mjs';
+const mode = "ai";
+const level = Number(new URLSearchParams(location.search).get('level') ?? NaN);
+const files = ["scentress-yeoppu-tank-sprite.webp", "scentress-yami-tank-sprite.webp", "scentress-kkayeong-crown-sprite.webp", "scentress-captain-tank-sprite.webp", "scentress-gyaru-tank-sprite.webp"];
+const tanks = ["리트", "얌이", "까엉", "대장", "갸루", "리마인"];
+const mapNames = ['스핑크스','스카이','외나무다리','밸리','Heaven'];
+const levels = mode === 'challenge'
+  ? [null,'YoYo','Re:Scene','SCENEDROME','Glow up','Dearest','lip bomb','Runaway','Pretty Girl','Pulse','???']
+  : ['초급','중급','고급'];
+const heading = document.querySelector('#heading');
+if (!Number.isInteger(level) || !levels[level] ||
+    (mode === 'challenge' && level > clearedStage(browserProgressStorage()) + 1)) {
+  location.replace("../vs-ai/");
+} else {
+  heading.textContent = mode === 'challenge' ? '챌린지 · ' + level + '단계 ' + levels[level] : 'vs AI · ' + levels[level];
+  heading.setAttribute('aria-label', heading.textContent);
+  const prefix = new Image();
+  prefix.src = 'ai-title-prefix.png';
+  prefix.alt = '';
+  const difficulty = new Image();
+  difficulty.src = ['ai-title-beginner.png','ai-title-intermediate.png','ai-title-advanced.png'][level];
+  difficulty.alt = '';
+  heading.replaceChildren(prefix, difficulty);
+  const tankOptions = ['random', ...singleTankIds];
+  const mapOptions = ['random', ...singleMapIds(mode)];
+  const portrait = document.querySelector('#tankImage');
+  const name = document.querySelector('#tankName');
+  const mapImage = document.querySelector('#mapImage');
+  const mapName = document.querySelector('#mapName');
+  function bindPicker(options, previous, next, render) {
+    let index = 0;
+    const move = delta => {
+      index = (index + delta + options.length) % options.length;
+      render(options[index]);
+    };
+    document.querySelector(previous).onclick = () => move(-1);
+    document.querySelector(next).onclick = () => move(1);
+    render(options[0]);
+    return () => options[index];
+  }
+  const selectedTank = bindPicker(tankOptions, '#previous', '#next', tank => {
+    const random = tank === 'random';
+    portrait.classList.toggle('random', random);
+    portrait.src = random ? '../challenge-setup/random-tank-tight.webp' : '../free-practice/assets/' + files[tank];
+    name.value = random ? '랜덤' : tanks[tank];
+  });
+  const selectedMap = bindPicker(mapOptions, '#previousMap', '#nextMap', map => {
+    const random = map === 'random';
+    mapImage.hidden = random;
+    if (!random) mapImage.src = '../free-practice/assets/single-map-' + map + '.webp';
+    mapName.value = random ? '랜덤' : mapNames[map];
+  });
+  document.querySelector('#start').onclick = () => {
+    const params = new URLSearchParams({mode, level, tank: selectedTank(), map: selectedMap()});
+    window.gameFullscreen.navigate('../free-practice/?' + params);
+  };
+}
+</script></html>

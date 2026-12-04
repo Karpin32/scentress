@@ -1,0 +1,112 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>센트리스 · 멀티</title><style>:root, :root * {
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;
+  user-select:none;
+}
+
+:root {
+  --game-visible-width:100vw;
+  --game-visible-height:100vh;
+  --game-visible-left:0px;
+  --game-visible-top:0px;
+  --game-safe-left:max(2px,env(safe-area-inset-left,0px));
+  --game-safe-right:max(2px,env(safe-area-inset-right,0px));
+  --game-safe-top:max(3px,env(safe-area-inset-top,0px));
+  --game-safe-bottom:max(3px,env(safe-area-inset-bottom,0px));
+  --game-usable-width:max(0px,calc(var(--game-visible-width) - var(--game-safe-left) - var(--game-safe-right)));
+  --game-usable-height:max(0px,calc(var(--game-visible-height) - var(--game-safe-top) - var(--game-safe-bottom)));
+  --game-center-x:calc(var(--game-visible-left) + var(--game-safe-left) + var(--game-usable-width) / 2);
+  --game-center-y:calc(var(--game-visible-top) + var(--game-safe-top) + var(--game-usable-height) / 2);
+}
+@supports (height:100dvh) {
+  :root {
+    --game-visible-width:100dvw;
+    --game-visible-height:100dvh;
+  }
+}
+body.game-rotated { overflow:hidden; }
+.fullscreen-toggle {
+  display:grid;
+  place-items:center;
+  flex:none;
+  width:clamp(26px,4.4cqw,36px);
+  height:clamp(26px,4.4cqw,36px);
+  min-width:0;
+  min-height:0;
+  padding:0;
+  border:1px solid #aa86b1;
+  border-radius:8px;
+  background:#281b38eb;
+  color:#fff1d4;
+  font:700 clamp(16px,2.7cqw,21px)/1 system-ui;
+  touch-action:manipulation;
+  cursor:pointer;
+  z-index:8;
+}
+.fullscreen-toggle[aria-pressed=true] { border-color:#ffda89; color:#ffda89; }
+.fullscreen-toggle:focus-visible { outline:2px solid #ffda89; outline-offset:2px; }
+
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:#21152f}
+main{--menu-width:var(--game-usable-width);--menu-height:var(--game-usable-height);
+width:min(var(--menu-width),calc(var(--menu-height) * 1857 / 847));
+aspect-ratio:1857/847;position:fixed;left:var(--game-center-x);top:var(--game-center-y);
+transform:translate(-50%,-50%);container-type:inline-size;
+background:var(--scene) center/100% 100% no-repeat;color:#ffe9b4}
+body.game-rotated main{--menu-width:var(--game-usable-height);--menu-height:var(--game-usable-width);
+transform:translate(-50%,-50%) rotate(90deg)}
+main > .fullscreen-toggle{position:absolute;top:clamp(4px,1.4cqw,12px);right:clamp(4px,1.4cqw,12px)}
+.hotspot{position:absolute;display:grid;place-items:center;background:transparent;border:0;padding:0;
+border-radius:1.8cqw;color:inherit;cursor:pointer;text-decoration:none}
+@media (pointer:coarse) {
+  .hotspot::before{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:max(100%,32px);height:max(100%,32px)}
+}
+.hotspot:focus-visible,.tile:focus-visible{outline:.3cqw solid #fff0a3;outline-offset:.15cqw}
+.hotspot[aria-pressed=true],.tile[aria-pressed=true]{outline:.32cqw solid #fff4a1;box-shadow:0 0 1.4cqw #ffca5c}
+.hotspot:disabled{background:#21152f73;cursor:default}
+.back{left:1.6%;top:2.2%;width:7%;height:10.4%}
+.start{left:35.2%;top:78.7%;width:29.6%;height:14.7%}
+.heading{position:absolute;left:24%;right:24%;top:1%;margin:0;text-align:center;background:#263f94;
+border-radius:2cqw;font:900 4.35cqw system-ui;line-height:1.25;color:#ffe2a0;text-shadow:0 .2cqw #871d41}
+.tank{position:absolute;left:11.2%;top:27.1%;width:18.2%;height:36.7%;border-radius:2.2cqw;
+background:linear-gradient(#57264d44,#33183277),url('../free-practice/assets/sphinx-runaway-arch-background.webp') center/cover;
+display:grid;place-items:center}
+.tank img{width:74%;height:86%;object-fit:contain;filter:drop-shadow(0 .45cqw .3cqw #2b193b99)}
+.name{position:absolute;left:16%;width:9%;top:65.2%;text-align:center;background:#60253d;
+font:900 2.4cqw system-ui;color:#ffe7a7}
+.map-note{position:absolute;top:71.95%;left:30.2%;width:37.55%;margin:0;text-align:center;
+font:700 clamp(7px,.95cqw,18px)/1 system-ui;color:#ffe7ae;text-shadow:0 .08cqw .16cqw #3c1628;pointer-events:none}
+
+.multi-title{position:absolute;top:5%;left:0;width:100%;margin:0;text-align:center;
+font:900 6cqw/1.1 system-ui;letter-spacing:.28cqw;color:#fffafd;
+-webkit-text-stroke:.36cqw #333944;paint-order:stroke fill;
+text-shadow:0 -.12cqw #fff,0 .15cqw #a7bdeb,0 .39cqw #657fb3,
+0 .55cqw #333944,0 .8cqw 1.05cqw #242c46a8;pointer-events:none}
+.multi-title::before,.multi-title::after{
+content:'✦';position:absolute;top:12%;font-size:3.5cqw;line-height:1;color:#fff;
+-webkit-text-stroke:.12cqw #657fb3;
+text-shadow:0 .14cqw .45cqw #4e659d,0 0 1cqw #a7bdeb}
+.multi-title::before{right:57.4%;transform:rotate(-9deg)}
+.multi-title::after{left:57.4%;transform:translateY(20%) rotate(11deg)}
+.back{background:#294a77d9;
+border:.21cqw solid #f4d492;box-shadow:0 .3cqw .7cqw #132b5b65}
+.multi-cards{position:absolute;left:22%;right:22%;top:25%;bottom:20%;
+display:grid;grid-template-columns:1fr 1fr;gap:2.4cqw}
+.multi-card{display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden;min-width:0;min-height:0;
+text-align:center;text-decoration:none;
+border:.22cqw solid #f5deb0;border-radius:1.8cqw;padding:.25cqw;
+color:#fff7de;opacity:1;background:linear-gradient(155deg,#5081aeaf,#254271ef 78%);
+box-shadow:inset 0 0 0 .12cqw #e6f4ffb3,0 .45cqw 1.2cqw #25375d59;
+backdrop-filter:blur(5px);font:850 2.9cqw/1.15 system-ui;white-space:nowrap;text-shadow:0 .15cqw #172746}
+.multi-card img{display:block;width:100%;height:100%;min-height:0;object-fit:cover;
+border-radius:1.35cqw 1.35cqw .45cqw .45cqw;border-bottom:.14cqw solid #f5deb0}
+.multi-card span{display:block;padding:.62cqw .35cqw .72cqw}
+.multi-card:focus-visible{outline:.25cqw solid #fff1bb;outline-offset:.17cqw}
+
+.back-arrow::after {
+  content:"";width:42%;height:42%;background:currentColor;
+  clip-path:polygon(0 50%,37% 0,52% 0,62% 18%,43% 39%,91% 39%,100% 49%,
+    100% 65%,91% 74%,43% 74%,62% 91%,51% 100%,37% 100%);
+  pointer-events:none;
+}
+</style><script defer src="../viewport-fit.js"></script><main aria-label="멀티" style="--scene:url(glow-up.webp)"><button id="full" class="fullscreen-toggle" type="button" aria-label="전체화면"><span aria-hidden="true">⛶</span></button><a class="hotspot back back-arrow" href="../modes/" aria-label="뒤로가기"></a><h1 class="multi-title">멀티</h1><div class="multi-cards"><a class="multi-card" href="../shared-device/"><img src="shared-device.webp" alt=""><span>한 기기 대전</span></a><a class="multi-card" href="../online-match/"><img src="online-match.webp" alt=""><span>온라인 매치</span></a></div></main></html>

@@ -1,0 +1,141 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>센트리스 · 싱글</title><style>:root, :root * {
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;
+  user-select:none;
+}
+
+:root {
+  --game-visible-width:100vw;
+  --game-visible-height:100vh;
+  --game-visible-left:0px;
+  --game-visible-top:0px;
+  --game-safe-left:max(2px,env(safe-area-inset-left,0px));
+  --game-safe-right:max(2px,env(safe-area-inset-right,0px));
+  --game-safe-top:max(3px,env(safe-area-inset-top,0px));
+  --game-safe-bottom:max(3px,env(safe-area-inset-bottom,0px));
+  --game-usable-width:max(0px,calc(var(--game-visible-width) - var(--game-safe-left) - var(--game-safe-right)));
+  --game-usable-height:max(0px,calc(var(--game-visible-height) - var(--game-safe-top) - var(--game-safe-bottom)));
+  --game-center-x:calc(var(--game-visible-left) + var(--game-safe-left) + var(--game-usable-width) / 2);
+  --game-center-y:calc(var(--game-visible-top) + var(--game-safe-top) + var(--game-usable-height) / 2);
+}
+@supports (height:100dvh) {
+  :root {
+    --game-visible-width:100dvw;
+    --game-visible-height:100dvh;
+  }
+}
+body.game-rotated { overflow:hidden; }
+.fullscreen-toggle {
+  display:grid;
+  place-items:center;
+  flex:none;
+  width:clamp(26px,4.4cqw,36px);
+  height:clamp(26px,4.4cqw,36px);
+  min-width:0;
+  min-height:0;
+  padding:0;
+  border:1px solid #aa86b1;
+  border-radius:8px;
+  background:#281b38eb;
+  color:#fff1d4;
+  font:700 clamp(16px,2.7cqw,21px)/1 system-ui;
+  touch-action:manipulation;
+  cursor:pointer;
+  z-index:8;
+}
+.fullscreen-toggle[aria-pressed=true] { border-color:#ffda89; color:#ffda89; }
+.fullscreen-toggle:focus-visible { outline:2px solid #ffda89; outline-offset:2px; }
+
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:#21152f}
+main{--menu-width:var(--game-usable-width);--menu-height:var(--game-usable-height);
+width:min(var(--menu-width),calc(var(--menu-height) * 1857 / 847));
+aspect-ratio:1857/847;position:fixed;left:var(--game-center-x);top:var(--game-center-y);
+transform:translate(-50%,-50%);container-type:inline-size;
+background:var(--scene) center/100% 100% no-repeat;color:#ffe9b4}
+body.game-rotated main{--menu-width:var(--game-usable-height);--menu-height:var(--game-usable-width);
+transform:translate(-50%,-50%) rotate(90deg)}
+main > .fullscreen-toggle{position:absolute;top:clamp(4px,1.4cqw,12px);right:clamp(4px,1.4cqw,12px)}
+.hotspot{position:absolute;display:grid;place-items:center;background:transparent;border:0;padding:0;
+border-radius:1.8cqw;color:inherit;cursor:pointer;text-decoration:none}
+@media (pointer:coarse) {
+  .hotspot::before{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:max(100%,32px);height:max(100%,32px)}
+}
+.hotspot:focus-visible,.tile:focus-visible{outline:.3cqw solid #fff0a3;outline-offset:.15cqw}
+.hotspot[aria-pressed=true],.tile[aria-pressed=true]{outline:.32cqw solid #fff4a1;box-shadow:0 0 1.4cqw #ffca5c}
+.hotspot:disabled{background:#21152f73;cursor:default}
+.back{left:1.6%;top:2.2%;width:7%;height:10.4%}
+.start{left:35.2%;top:78.7%;width:29.6%;height:14.7%}
+.heading{position:absolute;left:24%;right:24%;top:1%;margin:0;text-align:center;background:#263f94;
+border-radius:2cqw;font:900 4.35cqw system-ui;line-height:1.25;color:#ffe2a0;text-shadow:0 .2cqw #871d41}
+.tank{position:absolute;left:11.2%;top:27.1%;width:18.2%;height:36.7%;border-radius:2.2cqw;
+background:linear-gradient(#57264d44,#33183277),url('../free-practice/assets/sphinx-runaway-arch-background.webp') center/cover;
+display:grid;place-items:center}
+.tank img{width:74%;height:86%;object-fit:contain;filter:drop-shadow(0 .45cqw .3cqw #2b193b99)}
+.name{position:absolute;left:16%;width:9%;top:65.2%;text-align:center;background:#60253d;
+font:900 2.4cqw system-ui;color:#ffe7a7}
+.map-note{position:absolute;top:71.95%;left:30.2%;width:37.55%;margin:0;text-align:center;
+font:700 clamp(7px,.95cqw,18px)/1 system-ui;color:#ffe7ae;text-shadow:0 .08cqw .16cqw #3c1628;pointer-events:none}
+
+.menu-decoration,.menu-decoration span {
+  position:absolute;inset:0;pointer-events:none;
+}
+.menu-decoration {background:url(../scentress-single-dearest-background.png) center/100% 100% no-repeat}
+.menu-decoration span {background:var(--menu-art) center/100% 100% no-repeat}
+.menu-decoration ~ .back,
+[data-practice-only] #setupPanel .practice-back {
+  display:grid;place-items:center;box-sizing:border-box;
+  border:.14cqw solid #ffc76c;border-radius:999px;
+  background:linear-gradient(155deg,#813a53,#512338 70%);
+  box-shadow:inset 0 0 0 .07cqw #ffdc9470,0 .19cqw .29cqw #2a112d85;
+}
+.menu-decoration ~ .back::after,
+[data-practice-only] #setupPanel .practice-back::after {
+  content:"";width:42%;height:42%;background:#ffe2a1;
+  clip-path:polygon(0 50%,37% 0,52% 0,62% 18%,43% 39%,91% 39%,100% 49%,
+    100% 65%,91% 74%,43% 74%,62% 91%,51% 100%,37% 100%);
+  pointer-events:none;
+}
+[data-practice-only] #setupPanel .practice-back:focus-visible {
+  outline:.3cqw solid #fff0a3;outline-offset:.15cqw;
+}
+
+.menu-decoration .slate-trim {
+  filter:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='slate' color-interpolation-filters='sRGB'%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='1.03' intercept='-0.045'/%3E%3CfeFuncG type='linear' slope='1.02' intercept='-0.018'/%3E%3CfeFuncB type='linear' slope='0.96' intercept='0.057'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3C/svg%3E#slate") brightness(var(--art-brightness,1));
+}
+.menu-decoration .start-rim {
+  border-radius:999px;
+  border:.15cqw solid #c5cedd;
+  background:linear-gradient(#414b5d,#202736);
+  box-shadow:inset 0 0 0 .10cqw #687589,0 .15cqw .3cqw #18223590;
+}
+.menu-decoration .picture-rim {
+  box-sizing:border-box;
+  background:none;
+  border:.22cqw solid #c5cedb;
+  box-shadow:0 0 0 .17cqw #384252,inset 0 0 0 .055cqw #e9eef5;
+}
+main[data-mode] .tank, main[data-mode] .random-opponent, main[data-mode] .map-art,
+[data-practice-only] .practice-card .practice-art {
+  box-sizing:border-box;
+  outline:.22cqw solid #c5cedb;outline-offset:-.22cqw;
+}
+.menu-decoration ~ .back,
+[data-practice-only] #setupPanel .practice-back {
+  border-color:#bfc9da;background:linear-gradient(155deg,#43516b,#222c42 72%);
+  box-shadow:inset 0 0 0 .07cqw #e2e8f070,0 .19cqw .29cqw #18223585;
+}
+.menu-decoration ~ .back::after,
+[data-practice-only] #setupPanel .practice-back::after {background:#f1f3f7}
+
+.menu-decoration .single-card-base {
+  background:linear-gradient(#303849,#232a3a 72%,#272f3f);
+}
+.menu-decoration .single-card-label {
+  filter:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='label' color-interpolation-filters='sRGB'%3E%3CfeColorMatrix type='saturate' values='0' result='gray'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 6 0 0 0 -2.72'/%3E%3CfeComposite in='gray' operator='in'/%3E%3C/filter%3E%3C/svg%3E#label") drop-shadow(0 .10cqw .10cqw #131a26);
+}
+.menu-decoration .single-card-frame {
+  background:none;border:.21cqw solid #c5cedb;box-sizing:border-box;
+}
+.menu-decoration .single-card-rule {background:#c5cedb}
+</style><script defer src="../viewport-fit.js"></script><main aria-label="싱글" style="--scene:url(scentress-single-menu-final.png)"><div class="menu-decoration" aria-hidden="true" style="--menu-art:url(scentress-single-menu-final.png)"><span class="single-card-base" style="inset:15.351% 63.400% 19.737% 11.400%;border-radius:3.60cqw"></span><span style="clip-path:inset(15.351% 63.400% 35.088% 11.400% round 3.60cqw 3.60cqw 0 0);background-size:106.780% 106.604%;background-position:24.000% 50.752%"></span><span class="single-card-label" style="clip-path:inset(66.228% 65.400% 23.684% 13.400%)"></span><span class="single-card-rule" style="inset:64.912% 63.400% auto 11.400%;height:.21cqw"></span><span class="single-card-frame" style="inset:15.351% 63.400% 19.737% 11.400%;border-radius:3.60cqw"></span><span class="single-card-base" style="inset:15.351% 37.400% 19.737% 37.400%;border-radius:3.60cqw"></span><span style="clip-path:inset(15.351% 37.400% 35.088% 37.400% round 3.60cqw 3.60cqw 0 0);background-size:106.780% 106.604%;background-position:50.000% 50.752%"></span><span style="inset:auto;left:59.5164%;top:38.0565%;width:2.1275%;height:4.6568%;transform:translate(-50%,-50%) scaleX(-1);border-radius:50%;background:url(../free-practice/assets/scentress-captain-tank-sprite.webp) 24.4% 40.8%/500% 481.11% no-repeat"></span><span class="single-card-label" style="clip-path:inset(66.228% 39.400% 23.684% 39.400%)"></span><span class="single-card-rule" style="inset:64.912% 37.400% auto 37.400%;height:.21cqw"></span><span class="single-card-frame" style="inset:15.351% 37.400% 19.737% 37.400%;border-radius:3.60cqw"></span><span class="single-card-base" style="inset:15.351% 11.400% 19.737% 63.200%;border-radius:3.60cqw"></span><span style="clip-path:inset(15.351% 11.400% 35.088% 63.200% round 3.60cqw 3.60cqw 0 0);background-size:106.723% 106.604%;background-position:75.900% 50.752%"></span><span class="single-card-label" style="clip-path:inset(66.228% 13.400% 23.684% 65.200%)"></span><span class="single-card-rule" style="inset:64.912% 11.400% auto 63.200%;height:.21cqw"></span><span class="single-card-frame" style="inset:15.351% 11.400% 19.737% 63.200%;border-radius:3.60cqw"></span></div><button id="full" class="fullscreen-toggle" type="button" aria-label="전체화면"><span aria-hidden="true">⛶</span></button><a class="hotspot back" href="../modes/" aria-label="뒤로가기"></a><a class="hotspot" aria-label="챌린지" href="../challenge/"  style="left:11.4%;top:15%;width:25%;height:66%"></a><a class="hotspot" aria-label="vs AI" href="../vs-ai/"  style="left:37.4%;top:15%;width:25%;height:66%"></a><a class="hotspot" aria-label="자유연습" href="../free-practice/"  style="left:63.2%;top:15%;width:25%;height:66%"></a></main></html>

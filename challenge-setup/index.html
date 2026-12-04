@@ -1,0 +1,338 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>센트리스 · 챌린지 전투 준비</title><style>:root, :root * {
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;
+  user-select:none;
+}
+
+:root {
+  --game-visible-width:100vw;
+  --game-visible-height:100vh;
+  --game-visible-left:0px;
+  --game-visible-top:0px;
+  --game-safe-left:max(2px,env(safe-area-inset-left,0px));
+  --game-safe-right:max(2px,env(safe-area-inset-right,0px));
+  --game-safe-top:max(3px,env(safe-area-inset-top,0px));
+  --game-safe-bottom:max(3px,env(safe-area-inset-bottom,0px));
+  --game-usable-width:max(0px,calc(var(--game-visible-width) - var(--game-safe-left) - var(--game-safe-right)));
+  --game-usable-height:max(0px,calc(var(--game-visible-height) - var(--game-safe-top) - var(--game-safe-bottom)));
+  --game-center-x:calc(var(--game-visible-left) + var(--game-safe-left) + var(--game-usable-width) / 2);
+  --game-center-y:calc(var(--game-visible-top) + var(--game-safe-top) + var(--game-usable-height) / 2);
+}
+@supports (height:100dvh) {
+  :root {
+    --game-visible-width:100dvw;
+    --game-visible-height:100dvh;
+  }
+}
+body.game-rotated { overflow:hidden; }
+.fullscreen-toggle {
+  display:grid;
+  place-items:center;
+  flex:none;
+  width:clamp(26px,4.4cqw,36px);
+  height:clamp(26px,4.4cqw,36px);
+  min-width:0;
+  min-height:0;
+  padding:0;
+  border:1px solid #aa86b1;
+  border-radius:8px;
+  background:#281b38eb;
+  color:#fff1d4;
+  font:700 clamp(16px,2.7cqw,21px)/1 system-ui;
+  touch-action:manipulation;
+  cursor:pointer;
+  z-index:8;
+}
+.fullscreen-toggle[aria-pressed=true] { border-color:#ffda89; color:#ffda89; }
+.fullscreen-toggle:focus-visible { outline:2px solid #ffda89; outline-offset:2px; }
+
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:#21152f}
+main{--menu-width:var(--game-usable-width);--menu-height:var(--game-usable-height);
+width:min(var(--menu-width),calc(var(--menu-height) * 1857 / 847));
+aspect-ratio:1857/847;position:fixed;left:var(--game-center-x);top:var(--game-center-y);
+transform:translate(-50%,-50%);container-type:inline-size;
+background:var(--scene) center/100% 100% no-repeat;color:#ffe9b4}
+body.game-rotated main{--menu-width:var(--game-usable-height);--menu-height:var(--game-usable-width);
+transform:translate(-50%,-50%) rotate(90deg)}
+main > .fullscreen-toggle{position:absolute;top:clamp(4px,1.4cqw,12px);right:clamp(4px,1.4cqw,12px)}
+.hotspot{position:absolute;display:grid;place-items:center;background:transparent;border:0;padding:0;
+border-radius:1.8cqw;color:inherit;cursor:pointer;text-decoration:none}
+@media (pointer:coarse) {
+  .hotspot::before{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:max(100%,32px);height:max(100%,32px)}
+}
+.hotspot:focus-visible,.tile:focus-visible{outline:.3cqw solid #fff0a3;outline-offset:.15cqw}
+.hotspot[aria-pressed=true],.tile[aria-pressed=true]{outline:.32cqw solid #fff4a1;box-shadow:0 0 1.4cqw #ffca5c}
+.hotspot:disabled{background:#21152f73;cursor:default}
+.back{left:1.6%;top:2.2%;width:7%;height:10.4%}
+.start{left:35.2%;top:78.7%;width:29.6%;height:14.7%}
+.heading{position:absolute;left:24%;right:24%;top:1%;margin:0;text-align:center;background:#263f94;
+border-radius:2cqw;font:900 4.35cqw system-ui;line-height:1.25;color:#ffe2a0;text-shadow:0 .2cqw #871d41}
+.tank{position:absolute;left:11.2%;top:27.1%;width:18.2%;height:36.7%;border-radius:2.2cqw;
+background:linear-gradient(#57264d44,#33183277),url('../free-practice/assets/sphinx-runaway-arch-background.webp') center/cover;
+display:grid;place-items:center}
+.tank img{width:74%;height:86%;object-fit:contain;filter:drop-shadow(0 .45cqw .3cqw #2b193b99)}
+.name{position:absolute;left:16%;width:9%;top:65.2%;text-align:center;background:#60253d;
+font:900 2.4cqw system-ui;color:#ffe7a7}
+.map-note{position:absolute;top:71.95%;left:30.2%;width:37.55%;margin:0;text-align:center;
+font:700 clamp(7px,.95cqw,18px)/1 system-ui;color:#ffe7ae;text-shadow:0 .08cqw .16cqw #3c1628;pointer-events:none}
+
+.name,.map-choice{--label-fill:#2a3040;background:var(--label-fill);
+box-shadow:0 0 .34cqw .16cqw var(--label-fill)}
+.tank img.random,.random-opponent{width:100%;height:100%;border-radius:inherit;object-fit:fill;filter:none}
+.tank img.random{transform:scaleX(-1)}
+.tank:has(img.random)::after {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:url(random-tank.webp) center/100% 100% no-repeat;
+  mask-image:radial-gradient(ellipse 19% 26% at 54.5% 57.5%,black 76%,transparent 100%);
+  transform:translateX(-8%);
+}
+.random-opponent{position:absolute;left:68.7%;top:26.8%;width:20%;height:38%;border-radius:1.5cqw}
+main[data-mode=ai] .tank{width:20%;top:26%;height:38.8%}
+main[data-mode=ai] .random-opponent{top:26%;height:38.8%}
+.map-art{position:absolute;top:26.7%;left:30.9%;width:36.4%;height:38.4%;
+object-fit:contain;background:#303851;border-radius:1.6cqw;padding:.25cqw}
+main[data-mode=ai] .map-art{left:32.4%;width:34.9%}
+.map-art[hidden]{display:none}
+.map-choice{position:absolute;top:66%;left:34%;width:30%;height:6.3%;
+text-align:center;font:900 2.3cqw/1.2 system-ui;color:#ffe7a7}
+.map-arrow{color:#ffe7a7;font:900 2.5cqw/1 system-ui}
+main[data-mode] .tank{left:11.200%;top:27.412%;width:18.000%;height:36.842%;border-radius:2.00cqw}
+main[data-mode] .map-art{left:30.800%;top:27.412%;width:36.200%;height:36.842%;border-radius:2.00cqw}
+main[data-mode] .random-opponent{left:68.800%;top:27.412%;width:20.000%;height:36.842%;border-radius:2.00cqw}
+main[data-mode] .map-art{padding:0;background:#252c3c}
+.character-card-title {
+  position:absolute;transform:translate(-50%,-50%);width:9%;text-align:center;
+  background:var(--label-heading,#2a3040);color:#ffe7ae;font:900 2.35cqw/1.12 system-ui;
+  box-shadow:0 0 .34cqw .16cqw var(--label-heading,#2a3040);
+  text-shadow:0 .11cqw .12cqw #3b1726;
+}
+main[data-mode=challenge] .character-card-title {--label-heading:#303646}
+
+main[data-mode=challenge] .challenge-random-map::after {
+  content:"";position:absolute;left:30.8%;top:27.412%;width:36.2%;height:36.842%;
+  background:url(random-map-question.webp) center/100% 100% no-repeat;
+  mask-image:linear-gradient(90deg,transparent 36%,#000 39%,#000 61%,transparent 64%),
+    linear-gradient(transparent 46%,#000 49%);
+  mask-composite:intersect;
+}
+main[data-mode=challenge] .challenge-card-shell {
+  box-sizing:border-box;background:#282e3d;
+  border:.22cqw solid #c5cedb;
+}
+main[data-mode=challenge] .challenge-card-lettering {
+  mask-image:linear-gradient(#000 25.7%,transparent 25.7%);
+}
+main[data-mode=challenge] :is(.challenge-card-lettering,.start-art) {
+  filter:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='lettering' color-interpolation-filters='sRGB'%3E%3CfeColorMatrix type='saturate' values='0' result='gray'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7 0 0 0 -3.35'/%3E%3CfeComposite in='gray' operator='in'/%3E%3C/filter%3E%3C/svg%3E#lettering");
+}
+main[data-mode=challenge] .start-rim {
+  border:.18cqw solid #c5cedb;
+  background:linear-gradient(#303a4b,#1c2431);
+  box-shadow:inset 0 0 0 .47cqw #435064,inset 0 .58cqw .22cqw #11172290,
+    0 .19cqw .24cqw #11182480;
+}
+main[data-mode=challenge] .start-rim::before,
+main[data-mode=challenge] .start-rim::after {
+  content:"✦";position:absolute;top:50%;transform:translateY(-50%);
+  color:#b8c1cf;font:900 1.8cqw/1 system-ui;text-shadow:0 .13cqw .16cqw #101620;
+}
+main[data-mode=challenge] .start-rim::before {left:8%}
+main[data-mode=challenge] .start-rim::after {right:8%}
+main[data-mode=challenge] .start-art {
+  mask-image:linear-gradient(90deg,transparent 38%,#000 38% 62%,transparent 62%);
+  mask-image:linear-gradient(90deg,transparent 38%,#000 38% 62%,transparent 62%),
+    linear-gradient(transparent 81.3%,#000 81.3% 91%,transparent 91%);
+  mask-composite:intersect;
+}
+main[data-mode=challenge] .character-card-title,
+main[data-mode=challenge] .name {
+  --label-heading:#282e3d;--label-fill:#282e3d;box-shadow:none;
+}
+main[data-mode=challenge] .character-card-title {background:#282e3d}
+main[data-mode=challenge] .name {
+  left:15.4%;width:9.6%;top:65.7%;height:7.5%;
+  display:grid;place-items:center;line-height:1.24;color:#ffe7ae;
+}
+main[data-mode=challenge] .opponent-name {left:73.8%;width:10%}
+main[data-mode=challenge] .map-choice, main[data-mode=challenge] .map-note {color:#ffe7ae}
+main[data-mode=challenge] :is(#previous,#next)::after {
+  content:"";width:1.36cqw;height:1.65cqw;background:#ffe7ae;
+  clip-path:polygon(100% 0,0 50%,100% 100%);pointer-events:none;
+}
+main[data-mode=challenge] #next::after {transform:scaleX(-1)}
+main[data-mode=challenge] .picture-rim {
+  z-index:1;border:.16cqw solid #d3d8df;box-shadow:none;
+}
+main[data-mode=challenge] .tank,
+main[data-mode=challenge] .map-art,
+main[data-mode=challenge] .random-opponent {outline:none}
+main[data-mode=challenge] .map-footer {
+  position:absolute;left:30.6%;right:32.8%;top:64.25%;bottom:26%;
+  background:#282e3d;border-radius:0 0 2.25cqw 2.25cqw;pointer-events:none;
+}
+main[data-mode=challenge] .tank:has(img.random)::after {background-image:url(random-tank-tight.webp)}
+main[data-mode=challenge] .map-art {background:#282e3d}
+main[data-mode=challenge] .map-selection {
+  position:absolute;top:65.8%;left:35%;width:28%;height:7.5%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:none;box-shadow:none;
+  color:#ffe7a7;text-align:center;gap:.12cqw;
+}
+main[data-mode=challenge] .map-choice {
+  position:static;width:auto;height:auto;background:none;box-shadow:none;font-size:1.85cqw;line-height:1;
+}
+main[data-mode=challenge] .map-note{position:static;width:auto;font:700 1.1cqw/1 system-ui}
+
+main.challenge-scenery, main[data-mode=challenge] {
+  background:url(../scentress-single-dearest-background.png) center/100% 100% no-repeat;
+}
+.challenge-scenery .menu-decoration, [data-mode=challenge] .menu-decoration {background:none}
+.challenge-scenery .heading {
+  inset:1.3% 10% auto;height:15%;
+  display:flex;justify-content:center;align-items:center;
+  background:none;text-shadow:none;pointer-events:none;
+}
+
+main[data-mode] .heading {background:none;border-radius:0}
+main[data-mode] .heading.art-title {color:transparent;text-shadow:none}
+main[data-mode] .title-art {display:none}
+main[data-mode].show-title-art .title-art {display:block}
+
+@font-face {
+  font-family:"Jua";src:url(jua-regular.ttf) format("truetype");
+  font-weight:400;font-display:swap;unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7AF;
+}
+main[data-mode=challenge] .heading {
+  inset:1.3% 10% auto;height:12.5%;
+  display:flex;justify-content:center;align-items:center;gap:.7cqw;white-space:nowrap;
+  background:none;color:#ffe2a3;text-align:center;
+  font:700 4.25cqw/1.15 "Jua",Georgia,serif;letter-spacing:.035em;
+  paint-order:stroke fill;-webkit-text-stroke:.13cqw #a34d29;
+  text-shadow:none;
+  pointer-events:none;
+}
+
+.challenge-heading-art {
+  height:82%;width:auto;max-width:100%;object-fit:contain;
+  filter:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='letter-alpha'%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='3' intercept='-2'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3C/svg%3E#letter-alpha");
+}
+
+.challenge-heading-detail {
+  background:linear-gradient(#fff5df 20%,#ffe0a0 50%,#ffad32 82%);
+  background-clip:text;color:transparent;
+}
+
+.menu-decoration,.menu-decoration span {
+  position:absolute;inset:0;pointer-events:none;
+}
+.menu-decoration {background:url(../scentress-single-dearest-background.png) center/100% 100% no-repeat}
+.menu-decoration span {background:var(--menu-art) center/100% 100% no-repeat}
+.menu-decoration ~ .back,
+[data-practice-only] #setupPanel .practice-back {
+  display:grid;place-items:center;box-sizing:border-box;
+  border:.14cqw solid #ffc76c;border-radius:999px;
+  background:linear-gradient(155deg,#813a53,#512338 70%);
+  box-shadow:inset 0 0 0 .07cqw #ffdc9470,0 .19cqw .29cqw #2a112d85;
+}
+.menu-decoration ~ .back::after,
+[data-practice-only] #setupPanel .practice-back::after {
+  content:"";width:42%;height:42%;background:#ffe2a1;
+  clip-path:polygon(0 50%,37% 0,52% 0,62% 18%,43% 39%,91% 39%,100% 49%,
+    100% 65%,91% 74%,43% 74%,62% 91%,51% 100%,37% 100%);
+  pointer-events:none;
+}
+[data-practice-only] #setupPanel .practice-back:focus-visible {
+  outline:.3cqw solid #fff0a3;outline-offset:.15cqw;
+}
+
+.menu-decoration .slate-trim {
+  filter:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='slate' color-interpolation-filters='sRGB'%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='1.03' intercept='-0.045'/%3E%3CfeFuncG type='linear' slope='1.02' intercept='-0.018'/%3E%3CfeFuncB type='linear' slope='0.96' intercept='0.057'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3C/svg%3E#slate") brightness(var(--art-brightness,1));
+}
+.menu-decoration .start-rim {
+  border-radius:999px;
+  border:.15cqw solid #c5cedd;
+  background:linear-gradient(#414b5d,#202736);
+  box-shadow:inset 0 0 0 .10cqw #687589,0 .15cqw .3cqw #18223590;
+}
+.menu-decoration .picture-rim {
+  box-sizing:border-box;
+  background:none;
+  border:.22cqw solid #c5cedb;
+  box-shadow:0 0 0 .17cqw #384252,inset 0 0 0 .055cqw #e9eef5;
+}
+main[data-mode] .tank, main[data-mode] .random-opponent, main[data-mode] .map-art,
+[data-practice-only] .practice-card .practice-art {
+  box-sizing:border-box;
+  outline:.22cqw solid #c5cedb;outline-offset:-.22cqw;
+}
+.menu-decoration ~ .back,
+[data-practice-only] #setupPanel .practice-back {
+  border-color:#bfc9da;background:linear-gradient(155deg,#43516b,#222c42 72%);
+  box-shadow:inset 0 0 0 .07cqw #e2e8f070,0 .19cqw .29cqw #18223585;
+}
+.menu-decoration ~ .back::after,
+[data-practice-only] #setupPanel .practice-back::after {background:#f1f3f7}
+</style><script defer src="../viewport-fit.js"></script><main aria-label="챌린지 전투 준비" data-mode="challenge" style="--scene:url(scentress-challenge-setup-preview.png)"><div class="menu-decoration" aria-hidden="true" style="--menu-art:url(scentress-challenge-setup-preview.png)"><span class="challenge-card-shell" style="inset:17.544% 70.200% 25.439% 10.600%;border-radius:3.40cqw"></span><span class="challenge-card-lettering" style="clip-path:inset(19.518% 70.700% 27.632% 11.100% round 2.90cqw)"></span><span class="challenge-card-shell" style="inset:17.544% 32.200% 25.439% 30.000%;border-radius:3.20cqw"></span><span class="challenge-card-lettering" style="clip-path:inset(19.518% 32.700% 27.632% 30.500% round 2.70cqw)"></span><span class="challenge-card-shell" style="inset:17.544% 10.400% 25.439% 68.000%;border-radius:3.40cqw"></span><span class="challenge-card-lettering" style="clip-path:inset(19.518% 10.900% 27.632% 68.500% round 2.90cqw)"></span><span style="clip-path:inset(27.412% 70.800% 35.746% 11.200% round 2.00cqw)"></span><span class="picture-rim" style="inset:27.412% 70.800% 35.746% 11.200%;border-radius:2.00cqw"></span><span class="challenge-random-map" style="clip-path:inset(27.412% 33.000% 35.746% 30.800% round 2.00cqw)"></span><span class="picture-rim" style="inset:27.412% 33.000% 35.746% 30.800%;border-radius:2.00cqw"></span><span style="clip-path:inset(27.412% 11.200% 35.746% 68.800% round 2.00cqw)"></span><span class="picture-rim" style="inset:27.412% 11.200% 35.746% 68.800%;border-radius:2.00cqw"></span><span class="start-rim" style="inset:78.947% 35.200% 6.579% 35.200%"></span><span class="slate-trim start-art" style="clip-path:inset(80.263% 36.200% 7.895% 36.200% round 2.70cqw)"></span></div><button id="full" class="fullscreen-toggle" type="button" aria-label="전체화면"><span aria-hidden="true">⛶</span></button><a class="hotspot back" href="../challenge/" aria-label="이전 화면"></a><span class="character-card-title" style="left:20.3%;top:22.3%">캐릭터</span><span class="character-card-title" style="left:49%;top:22.3%">맵</span><span class="character-card-title" style="left:78.8%;top:22.3%">상대</span><span class="name opponent-name">랜덤</span><h1 class="heading" id="heading"></h1><div class="tank"><img id="tankImage" class="random" src="random-tank-tight.webp" alt=""></div><img class="random-opponent" src="random-tank-tight.webp" alt="랜덤 상대 탱크"><output class="name" id="tankName" aria-live="polite"></output><img class="map-art" id="mapImage" alt="" hidden><span class="map-footer" aria-hidden="true"></span><div class="map-selection"><output class="map-choice" id="mapName" aria-live="polite">랜덤</output><p class="map-note">밸리 제외</p></div><button type="button" class="hotspot map-arrow" style="left:31%;top:65.3%;width:3%;height:7.5%" id="previousMap" aria-label="이전 맵">◀</button><button type="button" class="hotspot map-arrow" style="left:64%;top:65.3%;width:3%;height:7.5%" id="nextMap" aria-label="다음 맵">▶</button><button class="hotspot" aria-label="이전 캐릭터" type="button" id="previous" style="left:11.8%;top:65.3%;width:4.1%;height:7.5%"></button><button class="hotspot" aria-label="다음 캐릭터" type="button" id="next" style="left:24.7%;top:65.3%;width:4.4%;height:7.5%"></button><button class="hotspot start" id="start" aria-label="대전 시작"></button></main><script type="module">
+import { clearedStage, browserProgressStorage } from '../single-progress.mjs';
+import { singleTankIds, singleMapIds } from '../single-selection.mjs';
+const mode = "challenge";
+const level = Number(new URLSearchParams(location.search).get('level') ?? NaN);
+const files = ["scentress-yeoppu-tank-sprite.webp", "scentress-yami-tank-sprite.webp", "scentress-kkayeong-crown-sprite.webp", "scentress-captain-tank-sprite.webp", "scentress-gyaru-tank-sprite.webp"];
+const tanks = ["리트", "얌이", "까엉", "대장", "갸루", "리마인"];
+const mapNames = ['스핑크스','스카이','외나무다리','밸리','Heaven'];
+const levels = mode === 'challenge'
+  ? [null,'YoYo','Re:Scene','SCENEDROME','Glow up','Dearest','lip bomb','Runaway','Pretty Girl','Pulse','???']
+  : ['초급','중급','고급'];
+const heading = document.querySelector('#heading');
+if (!Number.isInteger(level) || !levels[level] ||
+    (mode === 'challenge' && level > clearedStage(browserProgressStorage()) + 1)) {
+  location.replace("../challenge/");
+} else {
+  heading.textContent = mode === 'challenge' ? '챌린지 · ' + level + '단계 ' + levels[level] : 'vs AI · ' + levels[level];
+  const lettering = new Image();
+  lettering.className = 'challenge-heading-art';
+  lettering.src = level === 1 ? 'challenge-title-yoyo.png' : 'challenge-title-prefix.png';
+  lettering.alt = level === 1 ? heading.textContent : '챌린지 ·';
+  heading.replaceChildren(lettering);
+  if (level > 1) {
+    const detail = document.createElement('span');
+    detail.className = 'challenge-heading-detail';
+    detail.textContent = level + '단계 ' + levels[level];
+    heading.append(detail);
+  }
+  const tankOptions = ['random', ...singleTankIds];
+  const mapOptions = ['random', ...singleMapIds(mode)];
+  const portrait = document.querySelector('#tankImage');
+  const name = document.querySelector('#tankName');
+  const mapImage = document.querySelector('#mapImage');
+  const mapName = document.querySelector('#mapName');
+  function bindPicker(options, previous, next, render) {
+    let index = 0;
+    const move = delta => {
+      index = (index + delta + options.length) % options.length;
+      render(options[index]);
+    };
+    document.querySelector(previous).onclick = () => move(-1);
+    document.querySelector(next).onclick = () => move(1);
+    render(options[0]);
+    return () => options[index];
+  }
+  const selectedTank = bindPicker(tankOptions, '#previous', '#next', tank => {
+    const random = tank === 'random';
+    portrait.classList.toggle('random', random);
+    portrait.src = random ? 'random-tank-tight.webp' : '../free-practice/assets/' + files[tank];
+    name.value = random ? '랜덤' : tanks[tank];
+  });
+  const selectedMap = bindPicker(mapOptions, '#previousMap', '#nextMap', map => {
+    const random = map === 'random';
+    mapImage.hidden = random;
+    if (!random) mapImage.src = '../free-practice/assets/single-map-' + map + '.webp';
+    mapName.value = random ? '랜덤' : mapNames[map];
+  });
+  document.querySelector('#start').onclick = () => {
+    const params = new URLSearchParams({mode, level, tank: selectedTank(), map: selectedMap()});
+    window.gameFullscreen.navigate('../free-practice/?' + params);
+  };
+}
+</script></html>

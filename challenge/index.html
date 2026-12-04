@@ -1,0 +1,214 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>센트리스 챌린지</title><style>
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#21152f}
+main{width:min(100vw,219.24dvh);aspect-ratio:1857/847;position:relative;container-type:inline-size;background:url(scentress-challenge-stage-final.png) center/100% 100% no-repeat}
+.grid{position:absolute;inset:21.85% 14.69% 19.82% 14.59%;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(2,1fr);gap:1.35cqw .77cqw}
+.tile{border:.43cqw ridge #efc07f;border-radius:2.8cqw;position:relative;overflow:hidden;background:#704772;color:#fff0c5;font:900 1.54cqw "Arial Rounded MT Bold",Arial,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;text-shadow:0 .12cqw .2cqw #331d3e;box-shadow:0 .14cqw .3cqw #2a1538}
+.tile.open{background:#a42a66;border-color:#ffcd66;box-shadow:0 0 .6cqw #ffc464}.tile img{position:absolute;width:100%;height:100%;object-fit:cover;opacity:.39;filter:saturate(.84);inset:0}.tile strong,.tile span,.tile b{position:relative}.tile strong{font-size:5.2cqw;line-height:.96;color:#ffe394}.tile span{margin-top:.43cqw}.tile b{font-size:2.05cqw;margin-top:.28cqw}
+:root, :root * {
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;
+  user-select:none;
+}
+
+:root {
+  --game-visible-width:100vw;
+  --game-visible-height:100vh;
+  --game-visible-left:0px;
+  --game-visible-top:0px;
+  --game-safe-left:max(2px,env(safe-area-inset-left,0px));
+  --game-safe-right:max(2px,env(safe-area-inset-right,0px));
+  --game-safe-top:max(3px,env(safe-area-inset-top,0px));
+  --game-safe-bottom:max(3px,env(safe-area-inset-bottom,0px));
+  --game-usable-width:max(0px,calc(var(--game-visible-width) - var(--game-safe-left) - var(--game-safe-right)));
+  --game-usable-height:max(0px,calc(var(--game-visible-height) - var(--game-safe-top) - var(--game-safe-bottom)));
+  --game-center-x:calc(var(--game-visible-left) + var(--game-safe-left) + var(--game-usable-width) / 2);
+  --game-center-y:calc(var(--game-visible-top) + var(--game-safe-top) + var(--game-usable-height) / 2);
+}
+@supports (height:100dvh) {
+  :root {
+    --game-visible-width:100dvw;
+    --game-visible-height:100dvh;
+  }
+}
+body.game-rotated { overflow:hidden; }
+.fullscreen-toggle {
+  display:grid;
+  place-items:center;
+  flex:none;
+  width:clamp(26px,4.4cqw,36px);
+  height:clamp(26px,4.4cqw,36px);
+  min-width:0;
+  min-height:0;
+  padding:0;
+  border:1px solid #aa86b1;
+  border-radius:8px;
+  background:#281b38eb;
+  color:#fff1d4;
+  font:700 clamp(16px,2.7cqw,21px)/1 system-ui;
+  touch-action:manipulation;
+  cursor:pointer;
+  z-index:8;
+}
+.fullscreen-toggle[aria-pressed=true] { border-color:#ffda89; color:#ffda89; }
+.fullscreen-toggle:focus-visible { outline:2px solid #ffda89; outline-offset:2px; }
+
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:#21152f}
+main{--menu-width:var(--game-usable-width);--menu-height:var(--game-usable-height);
+width:min(var(--menu-width),calc(var(--menu-height) * 1857 / 847));
+aspect-ratio:1857/847;position:fixed;left:var(--game-center-x);top:var(--game-center-y);
+transform:translate(-50%,-50%);container-type:inline-size;
+background:var(--scene) center/100% 100% no-repeat;color:#ffe9b4}
+body.game-rotated main{--menu-width:var(--game-usable-height);--menu-height:var(--game-usable-width);
+transform:translate(-50%,-50%) rotate(90deg)}
+main > .fullscreen-toggle{position:absolute;top:clamp(4px,1.4cqw,12px);right:clamp(4px,1.4cqw,12px)}
+.hotspot{position:absolute;display:grid;place-items:center;background:transparent;border:0;padding:0;
+border-radius:1.8cqw;color:inherit;cursor:pointer;text-decoration:none}
+@media (pointer:coarse) {
+  .hotspot::before{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:max(100%,32px);height:max(100%,32px)}
+}
+.hotspot:focus-visible,.tile:focus-visible{outline:.3cqw solid #fff0a3;outline-offset:.15cqw}
+.hotspot[aria-pressed=true],.tile[aria-pressed=true]{outline:.32cqw solid #fff4a1;box-shadow:0 0 1.4cqw #ffca5c}
+.hotspot:disabled{background:#21152f73;cursor:default}
+.back{left:1.6%;top:2.2%;width:7%;height:10.4%}
+.start{left:35.2%;top:78.7%;width:29.6%;height:14.7%}
+.heading{position:absolute;left:24%;right:24%;top:1%;margin:0;text-align:center;background:#263f94;
+border-radius:2cqw;font:900 4.35cqw system-ui;line-height:1.25;color:#ffe2a0;text-shadow:0 .2cqw #871d41}
+.tank{position:absolute;left:11.2%;top:27.1%;width:18.2%;height:36.7%;border-radius:2.2cqw;
+background:linear-gradient(#57264d44,#33183277),url('../free-practice/assets/sphinx-runaway-arch-background.webp') center/cover;
+display:grid;place-items:center}
+.tank img{width:74%;height:86%;object-fit:contain;filter:drop-shadow(0 .45cqw .3cqw #2b193b99)}
+.name{position:absolute;left:16%;width:9%;top:65.2%;text-align:center;background:#60253d;
+font:900 2.4cqw system-ui;color:#ffe7a7}
+.map-note{position:absolute;top:71.95%;left:30.2%;width:37.55%;margin:0;text-align:center;
+font:700 clamp(7px,.95cqw,18px)/1 system-ui;color:#ffe7ae;text-shadow:0 .08cqw .16cqw #3c1628;pointer-events:none}
+
+.menu-decoration,.menu-decoration span {
+  position:absolute;inset:0;pointer-events:none;
+}
+.menu-decoration {background:url(../scentress-single-dearest-background.png) center/100% 100% no-repeat}
+.menu-decoration span {background:var(--menu-art) center/100% 100% no-repeat}
+.menu-decoration ~ .back,
+[data-practice-only] #setupPanel .practice-back {
+  display:grid;place-items:center;box-sizing:border-box;
+  border:.14cqw solid #ffc76c;border-radius:999px;
+  background:linear-gradient(155deg,#813a53,#512338 70%);
+  box-shadow:inset 0 0 0 .07cqw #ffdc9470,0 .19cqw .29cqw #2a112d85;
+}
+.menu-decoration ~ .back::after,
+[data-practice-only] #setupPanel .practice-back::after {
+  content:"";width:42%;height:42%;background:#ffe2a1;
+  clip-path:polygon(0 50%,37% 0,52% 0,62% 18%,43% 39%,91% 39%,100% 49%,
+    100% 65%,91% 74%,43% 74%,62% 91%,51% 100%,37% 100%);
+  pointer-events:none;
+}
+[data-practice-only] #setupPanel .practice-back:focus-visible {
+  outline:.3cqw solid #fff0a3;outline-offset:.15cqw;
+}
+
+.menu-decoration .slate-trim {
+  filter:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='slate' color-interpolation-filters='sRGB'%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='1.03' intercept='-0.045'/%3E%3CfeFuncG type='linear' slope='1.02' intercept='-0.018'/%3E%3CfeFuncB type='linear' slope='0.96' intercept='0.057'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3C/svg%3E#slate") brightness(var(--art-brightness,1));
+}
+.menu-decoration .start-rim {
+  border-radius:999px;
+  border:.15cqw solid #c5cedd;
+  background:linear-gradient(#414b5d,#202736);
+  box-shadow:inset 0 0 0 .10cqw #687589,0 .15cqw .3cqw #18223590;
+}
+.menu-decoration .picture-rim {
+  box-sizing:border-box;
+  background:none;
+  border:.22cqw solid #c5cedb;
+  box-shadow:0 0 0 .17cqw #384252,inset 0 0 0 .055cqw #e9eef5;
+}
+main[data-mode] .tank, main[data-mode] .random-opponent, main[data-mode] .map-art,
+[data-practice-only] .practice-card .practice-art {
+  box-sizing:border-box;
+  outline:.22cqw solid #c5cedb;outline-offset:-.22cqw;
+}
+.menu-decoration ~ .back,
+[data-practice-only] #setupPanel .practice-back {
+  border-color:#bfc9da;background:linear-gradient(155deg,#43516b,#222c42 72%);
+  box-shadow:inset 0 0 0 .07cqw #e2e8f070,0 .19cqw .29cqw #18223585;
+}
+.menu-decoration ~ .back::after,
+[data-practice-only] #setupPanel .practice-back::after {background:#f1f3f7}
+
+.challenge-heading-art {
+  height:82%;width:auto;max-width:100%;object-fit:contain;
+  filter:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='letter-alpha'%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='3' intercept='-2'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3C/svg%3E#letter-alpha");
+}
+
+.tile,.tile.open {
+  background:transparent;border:.24cqw solid #c7cdd5;
+  box-shadow:0 .14cqw .28cqw #17212d80;text-shadow:0 .11cqw .28cqw #201725,0 0 .34cqw #201725;
+}
+.tile img{opacity:1;filter:none;color:transparent}
+.challenge-scenery .tile > :is(strong, span) {color:#cafff4}
+.tile[aria-pressed=true]{outline:none;border-color:#fff0b1;box-shadow:0 .14cqw .28cqw #17212d80}
+.tile[aria-pressed=true]:focus-visible{outline:.18cqw solid #fff4c6;outline-offset:.12cqw}
+.tile:disabled{cursor:default}.tile:not(:disabled){cursor:pointer}
+.stage-start{left:40%;width:20%;top:81.5%;height:9.6%;border-radius:3cqw}
+.stage-start:disabled{background:transparent}
+.challenge-scenery:has(.stage-start:not(:disabled)) .start-art {--art-brightness:1.23}
+.challenge-scenery:has(.stage-start:not(:disabled)) .start-rim {
+  box-shadow:inset 0 0 0 .10cqw #8190a5,0 0 .85cqw #ffe49dad,0 .15cqw .3cqw #18223590;
+}
+.stage-start:not(:disabled)::after {
+  content:"";position:absolute;inset:.22cqw;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(110deg,transparent 38%,#fff5cb72 50%,transparent 62%);
+  background-size:240% 100%;animation:challenge-start-shine 650ms ease-out both;
+}
+@keyframes challenge-start-shine {
+  from{background-position:100% center;opacity:0}
+  22%{opacity:1}
+  to{background-position:0 center;opacity:0}
+}
+@media (prefers-reduced-motion:reduce) {
+  .stage-start:not(:disabled)::after {animation:none;opacity:0}
+}
+
+main.challenge-scenery, main[data-mode=challenge] {
+  background:url(../scentress-single-dearest-background.png) center/100% 100% no-repeat;
+}
+.challenge-scenery .menu-decoration, [data-mode=challenge] .menu-decoration {background:none}
+.challenge-scenery .heading {
+  inset:1.3% 10% auto;height:15%;
+  display:flex;justify-content:center;align-items:center;
+  background:none;text-shadow:none;pointer-events:none;
+}
+</style><script defer src="../viewport-fit.js"></script><main class="challenge-scenery" aria-label="챌린지 단계 선택"><div class="menu-decoration" aria-hidden="true" style="--menu-art:url(../scentress-challenge-stage-final.png)"><span class="start-rim" style="inset:81.579% 40.000% 9.211% 40.000%"></span><span class="slate-trim start-art" style="clip-path:inset(82.895% 41.000% 10.526% 41.000% round 1.50cqw)"></span></div><h1 class="heading"><img class="challenge-heading-art" src="challenge-title.png" alt="챌린지"></h1><section class="grid"><button type="button" class="tile" data-level="1" aria-pressed="false"><img src="https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/a7/bd/34/a7bd3420-de02-6bdc-f40f-6a75764a9a3f/cover_KM0019543_1.jpg/192x192bb.jpg" alt=""><strong>1</strong><span>YoYo</span><b class="stage-state"></b></button>
+<button type="button" class="tile" data-level="2" aria-pressed="false"><img src="https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/f3/e6/7c/f3e67cb1-c445-6906-fa76-a16b8f7c9b17/8804775349089.jpg/192x192bb.jpg" alt=""><strong>2</strong><span>Re:Scene</span><b class="stage-state"></b></button>
+<button type="button" class="tile" data-level="3" aria-pressed="false"><img src="https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/43/0b/4c/430b4c8e-3cb8-da27-648f-435ec3b391a6/8804775334160.jpg/192x192bb.jpg" alt=""><strong>3</strong><span>SCENEDROME</span><b class="stage-state"></b></button>
+<button type="button" class="tile" data-level="4" aria-pressed="false"><img src="https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/b6/72/c9/b672c9d1-e8a1-4def-363e-dc0e86042761/cover_KM0020943_1.jpg/192x192bb.jpg" alt=""><strong>4</strong><span>Glow up</span><b class="stage-state"></b></button>
+<button type="button" class="tile" data-level="5" aria-pressed="false"><img src="https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/e3/4e/e4/e34ee4d9-47a3-8b51-b6cc-4d991508f0b5/cover_KM0023041_1.jpg/192x192bb.jpg" alt=""><strong>5</strong><span>Dearest</span><b class="stage-state"></b></button>
+<button type="button" class="tile" data-level="6" aria-pressed="false"><img src="https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/91/66/5a/91665a02-b5c1-8336-e973-88746539ab71/8804775401787.jpg/192x192bb.jpg" alt=""><strong>6</strong><span>lip bomb</span><b class="stage-state"></b></button>
+<button type="button" class="tile" data-level="7" aria-pressed="false"><img src="https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/6c/94/62/6c946232-183b-9e28-01c8-d630b41ca3a8/888272179019_Cover.jpg/192x192bb.jpg" alt=""><strong>7</strong><span>Runaway</span><b class="stage-state"></b></button>
+<button type="button" class="tile" data-level="8" aria-pressed="false"><img src="https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/44/70/65/44706599-2480-efab-7cfe-564b5e254b25/888272184075_Cover.jpg/192x192bb.jpg" alt=""><strong>8</strong><span>Pretty Girl</span><b class="stage-state"></b></button>
+<button type="button" class="tile" data-level="9" aria-pressed="false"><img src="https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/b3/df/b7/b3dfb7ba-715f-1f5a-5528-eb82acd5225a/888272191394_Cover.jpg/192x192bb.jpg" alt=""><strong>9</strong><span>Pulse</span><b class="stage-state"></b></button>
+<button type="button" class="tile" data-level="10" aria-pressed="false"><img src="../scentress-challenge-mystery.png" alt=""><strong>10</strong><span>???</span><b class="stage-state"></b></button></section><button id="full" class="fullscreen-toggle" type="button" aria-label="전체화면"><span aria-hidden="true">⛶</span></button>
+<a class="hotspot back" href="../single/" aria-label="싱글 메뉴로"></a>
+<button type="button" class="hotspot stage-start" id="stageStart" aria-label="START" disabled></button></main>
+<script type="module">
+import { clearedStage, browserProgressStorage } from '../single-progress.mjs';
+const start = document.querySelector('#stageStart');
+const tiles = [...document.querySelectorAll('[data-level]')];
+let selected;
+function refresh() {
+  const cleared = clearedStage(browserProgressStorage());
+  for (const tile of tiles) {
+    const level = Number(tile.dataset.level);
+    tile.disabled = level > cleared + 1;
+    tile.classList.toggle('open', !tile.disabled);
+    tile.querySelector('.stage-state').textContent = tile.disabled ? '🔒' : level <= cleared ? '✓' : '';
+    if (tile.disabled && tile === selected) selected = undefined;
+    tile.setAttribute('aria-pressed', String(tile === selected));
+  }
+  start.disabled = !selected;
+}
+for (const tile of tiles) tile.onclick = () => { selected = tile; refresh(); };
+start.onclick = () => { if (selected) window.gameFullscreen.navigate('../challenge-setup/?level=' + selected.dataset.level); };
+addEventListener('pageshow', refresh);
+refresh();
+</script></html>
+
