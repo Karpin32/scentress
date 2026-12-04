@@ -168,6 +168,7 @@ const PICKUP_HEIGHT = 38;
 const PICKUP_TYPES = ['pizza', 'hollys', 'casaverdi', 'narangd', 'cu-lunchbox',
   'woni', 'zena', 'liv', 'minami', 'may', 'fold8'];
 const PICKUP_HEAL = 30;
+const PICKUP_FALL_SPEED = 360;
 const CRADLE_REAR = 72;
 const CRADLE_RISE = 21;
 const CRADLE_PIVOT = 48;
@@ -282,7 +283,7 @@ class Arena {
         if (ground === null || ground < item.y - halfHeight - 0.1) {
           item.vx = clamp(item.vx + this.wind / 100 * MAX_WIND_ACCELERATION * dt, -200, 200);
           item.x = clamp(item.x + item.vx * dt, PICKUP_WIDTH / 2, WIDTH - PICKUP_WIDTH / 2);
-          const nextY = item.y - 240 * dt;
+          const nextY = item.y - PICKUP_FALL_SPEED * dt;
           const landing = this.surface(item.x, item.y - halfHeight + CELL, nextY - halfHeight);
           item.y = landing === null ? nextY : landing + halfHeight;
         } else {
