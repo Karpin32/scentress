@@ -1959,38 +1959,22 @@ function drawMingmingFireRing(scale, front) {
   draw.restore();
 }
 
-const pillarAnimation = document.createElement('canvas');
-const pillarAnimationContext = pillarAnimation.getContext('2d');
-
 function drawMapFirePillar(centerX, topY, baseY, width) {
   const height = baseY - topY;
-  if (height <= 0 || baseY <= 0 || topY >= field.height ||
-      centerX + width / 2 < 0 || centerX - width / 2 > field.width) return;
-  const textureWidth = firePillarTexture.naturalWidth;
-  const textureHeight = Math.ceil(height / width * textureWidth);
-  if (pillarAnimation.width !== textureWidth) pillarAnimation.width = textureWidth;
-  if (pillarAnimation.height !== textureHeight) pillarAnimation.height = textureHeight;
-  const animation = pillarAnimationContext;
-  animation.clearRect(0, 0, textureWidth, textureHeight);
-  animation.drawImage(firePillarTexture, 0, 0, textureWidth, textureHeight);
-  const phase = time * 2 * Math.PI / 850;
-  animation.save();
-  animation.globalCompositeOperation = 'source-atop';
-  animation.beginPath();
-  for (let y = 0; y < textureHeight; y += 3) {
-    const turn = (textureHeight - y) / (textureWidth * 2.1) * 2 * Math.PI - phase;
-    const x = textureWidth * (0.5 + 0.32 * Math.sin(turn));
-    if (y === 0) animation.moveTo(x, y);
-    else animation.lineTo(x, y);
+  if (height <= 0) return;
+  const atlas = battleAssets.mapFirePillar;
+  if (!atlas?.naturalWidth) {
+    if (firePillarTexture.naturalWidth) {
+      draw.drawImage(firePillarTexture, centerX - width / 2, topY, width, height);
+    }
+    return;
   }
-  animation.lineWidth = textureWidth * 0.28;
-  animation.strokeStyle = '#ffd77742';
-  animation.stroke();
-  animation.lineWidth = textureWidth * 0.11;
-  animation.strokeStyle = '#fff4b56b';
-  animation.stroke();
-  animation.restore();
-  draw.drawImage(pillarAnimation, centerX - width / 2, topY, width, height);
+  const cycle = time % 2100;
+  const frame = Math.floor(cycle / 210) * 4 + Math.min(3, Math.floor((cycle % 210) / 50));
+  const frameWidth = atlas.naturalWidth / 8;
+  const frameHeight = atlas.naturalHeight / 5;
+  draw.drawImage(atlas, (frame % 8) * frameWidth, Math.floor(frame / 8) * frameHeight,
+    frameWidth, frameHeight, centerX - width / 2, topY, width, height);
 }
 
 function render() {
@@ -2024,9 +2008,9 @@ function render() {
   const terrainImage = !hasArt ? mask : game.terrainVersion === 0 ? art.artwork : paintedTerrain;
   draw.drawImage(terrainImage, positionX(0), positionY(game.height), WIDTH * scale, game.height * scale);
   draw.imageSmoothingEnabled = true;
-  if (game.pillar !== null && firePillarTexture.naturalWidth) {
-    const base = game.surface(game.pillar, game.height, 0) ?? 0;
-    drawMapFirePillar(positionX(game.pillar), positionY(game.height), positionY(base), BODY * scale);
+  const pillarBase = game.pillar === null ? null : game.surface(game.pillar, game.height, 0) ?? 0;
+  if (pillarBase !== null && firePillarTexture.naturalWidth) {
+    drawMapFirePillar(positionX(game.pillar), positionY(game.height), positionY(pillarBase), BODY * scale);
   }
   if (game.practice && game.phase === 'aim' && (game.practice.trajectory || game.practice.impact)) {
     const power = game.charging ? game.charge / CHARGE_SECONDS : active.previousPower ?? 1;
@@ -2205,6 +2189,16 @@ function render() {
     draw.filter = 'saturate(0.33) brightness(1.22)';
     draw.drawImage(mask, left, top, miniWidth, miniHeight);
     draw.filter = 'none';
+    if (pillarBase !== null) {
+      const pillarX = x(game.pillar);
+      const pillarHeight = y(pillarBase) - top;
+      if (firePillarTexture.naturalWidth) {
+        drawMapFirePillar(pillarX, top, top + pillarHeight, 6);
+      } else {
+        draw.fillStyle = '#ff9e39';
+        draw.fillRect(pillarX - 2, top, 4, pillarHeight);
+      }
+    }
     draw.strokeStyle = '#ffe388';
     draw.lineWidth = 2;
     draw.strokeRect(x(cameraX), y(cameraY + viewHeight), viewWidth * miniWidth / WIDTH, viewHeight * miniHeight / game.height);
@@ -2337,7 +2331,7 @@ function showMatchResult() {
 }
 requestAnimationFrame(frame);
 
-const battleAssetPaths = {"yeoppuTank": "../free-practice/assets/scentress-yeoppu-tank-sprite.webp", "yamiTank": "../free-practice/assets/scentress-yami-tank-sprite.webp", "kkayeongTank": "../free-practice/assets/scentress-kkayeong-crown-sprite.webp", "captainTank": "../free-practice/assets/scentress-captain-tank-sprite.webp", "gyaruTank": "../free-practice/assets/scentress-gyaru-tank-sprite.webp", "remineTank": "../free-practice/assets/scentress-remind-tank-sprite.webp", "bread": "../free-practice/assets/scentress-mingming-melon-bread-sprite.png", "gyaruCharge": "../free-practice/assets/scentress-gyaru-charge-sprite.webp", "gyaruFlight": "../free-practice/assets/scentress-gyaru-flight-sprite.webp", "yeoppuText": "../free-practice/assets/scentress-yeoppu-firing-effect.webp", "yamiText": "../free-practice/assets/scentress-yami-firing-effect.webp", "kkayeongText": "../free-practice/assets/scentress-kkayeong-rattle.webp", "tteokbokki": "../free-practice/assets/scentress-yeoppu-tteokbokki-sprite.png", "waxBall": "../free-practice/assets/scentress-yami-ball-sprite.webp", "bearTrail": "../free-practice/assets/scentress-yami-bear-trail-sprite.webp", "bat": "../free-practice/assets/scentress-captain-bat-sprite.webp", "captainTrail": "../free-practice/assets/scentress-captain-trail-sprite.webp", "yoyo": "../free-practice/assets/scentress-remind-yoyo-sprite.webp", "badgeTrail": "../free-practice/assets/scentress-remind-badge-sprite.webp", "pickup-casaverdi": "../free-practice/assets/pickup-casaverdi.png", "pickup-cu-lunchbox": "../free-practice/assets/pickup-cu-lunchbox.png", "pickup-fold8": "../free-practice/assets/pickup-fold8.png", "pickup-hollys": "../free-practice/assets/pickup-hollys.png", "pickup-liv": "../free-practice/assets/pickup-liv.png", "pickup-may": "../free-practice/assets/pickup-may.png", "pickup-minami": "../free-practice/assets/pickup-minami.png", "pickup-narangd": "../free-practice/assets/pickup-narangd.png", "pickup-pizza": "../free-practice/assets/pickup-pizza.png", "pickup-woni": "../free-practice/assets/pickup-woni.png", "pickup-zena": "../free-practice/assets/pickup-zena.png"};
+const battleAssetPaths = {"yeoppuTank": "../free-practice/assets/scentress-yeoppu-tank-sprite.webp", "yamiTank": "../free-practice/assets/scentress-yami-tank-sprite.webp", "kkayeongTank": "../free-practice/assets/scentress-kkayeong-crown-sprite.webp", "captainTank": "../free-practice/assets/scentress-captain-tank-sprite.webp", "gyaruTank": "../free-practice/assets/scentress-gyaru-tank-sprite.webp", "remineTank": "../free-practice/assets/scentress-remind-tank-sprite.webp", "bread": "../free-practice/assets/scentress-mingming-melon-bread-sprite.png", "gyaruCharge": "../free-practice/assets/scentress-gyaru-charge-sprite.webp", "gyaruFlight": "../free-practice/assets/scentress-gyaru-flight-sprite.webp", "yeoppuText": "../free-practice/assets/scentress-yeoppu-firing-effect.webp", "yamiText": "../free-practice/assets/scentress-yami-firing-effect.webp", "kkayeongText": "../free-practice/assets/scentress-kkayeong-rattle.webp", "tteokbokki": "../free-practice/assets/scentress-yeoppu-tteokbokki-sprite.png", "waxBall": "../free-practice/assets/scentress-yami-ball-sprite.webp", "bearTrail": "../free-practice/assets/scentress-yami-bear-trail-sprite.webp", "bat": "../free-practice/assets/scentress-captain-bat-sprite.webp", "captainTrail": "../free-practice/assets/scentress-captain-trail-sprite.webp", "yoyo": "../free-practice/assets/scentress-remind-yoyo-sprite.webp", "badgeTrail": "../free-practice/assets/scentress-remind-badge-sprite.webp", "mapFirePillar": "../free-practice/assets/scentress-fire-pillar-animation.webp", "pickup-casaverdi": "../free-practice/assets/pickup-casaverdi.png", "pickup-cu-lunchbox": "../free-practice/assets/pickup-cu-lunchbox.png", "pickup-fold8": "../free-practice/assets/pickup-fold8.png", "pickup-hollys": "../free-practice/assets/pickup-hollys.png", "pickup-liv": "../free-practice/assets/pickup-liv.png", "pickup-may": "../free-practice/assets/pickup-may.png", "pickup-minami": "../free-practice/assets/pickup-minami.png", "pickup-narangd": "../free-practice/assets/pickup-narangd.png", "pickup-pizza": "../free-practice/assets/pickup-pizza.png", "pickup-woni": "../free-practice/assets/pickup-woni.png", "pickup-zena": "../free-practice/assets/pickup-zena.png"};
 const battleAssets = Object.fromEntries(Object.entries(battleAssetPaths).map(([id, src]) => {
   const image = new Image();
   image.src = src;
@@ -2576,8 +2570,30 @@ function drawYeoppuShot(shot, x, y, scale) {
 const shotTrails = new Map();
 function roundVisualsReset() {
   shotTrails.clear();
+  pillarShotTrails.clear();
   renderedBreadShot = undefined;
   sauceShot = undefined;
+}
+
+const pillarShotTrails = new Map();
+
+function drawPillarShotEffect(shot, pose, key, x, y, scale) {
+  if (!shot.boosted || shot.cradleLift !== undefined || !firePillarTexture.naturalWidth) return;
+  const trail = pillarShotTrails.get(key) ?? [];
+  pillarShotTrails.set(key, trail);
+  if (shot.age < (trail.at(-1)?.age ?? 0)) trail.length = 0;
+  const last = trail.at(-1);
+  if (!last || Math.hypot(pose.x - last.x, pose.y - last.y) >= 10) {
+    trail.push({ x: pose.x, y: pose.y, age: shot.age, angle: Math.atan2(-shot.vy, shot.vx) + Math.PI / 2 });
+  }
+  while (trail.length && shot.age - trail[0].age > 0.22) trail.shift();
+  draw.save();
+  for (const point of trail) {
+    const freshness = 1 - (shot.age - point.age) / 0.22;
+    draw.globalAlpha = Math.max(0, freshness) * 0.72;
+    drawProjectileImage(firePillarTexture, x(point.x), y(point.y), (4 + freshness * 5) * scale, point.angle);
+  }
+  draw.restore();
 }
 
 get('chatToggle').onclick = () => { get('battleChat').hidden = !get('battleChat').hidden; };
@@ -2633,6 +2649,12 @@ function drawBattleProjectile(shot, active, x, y, scale) {
   const id = characters.indexOf(active.character);
   const px = x(shot.x);
   const py = y(shot.y);
+  if (shot.yoyos) {
+    for (const yoyo of shot.yoyos) drawPillarShotEffect(yoyo, yoyo, yoyo.trailId, x, y, scale);
+  } else {
+    const pose = id === 2 ? battleProjectilePosition(shot, active) : shot;
+    drawPillarShotEffect(shot, pose, id, x, y, scale);
+  }
   if (id === 0 && tteokbokkiSprite.naturalWidth) return drawYeoppuShot(shot, px, py, scale);
   if (id === 4 && gyaruBreadSprite.naturalWidth) return drawGyaruShot(shot, px, py, scale);
   if (shot.yoyos) {
