@@ -1958,26 +1958,38 @@ function drawMingmingFireRing(scale, front) {
   draw.restore();
 }
 
-function drawMapFirePillar(centerX, baseY, width) {
-  const sourceWidth = firePillarTexture.naturalWidth;
-  const sourceHeight = firePillarTexture.naturalHeight;
-  const height = width * sourceHeight / sourceWidth;
+const pillarAnimation = document.createElement('canvas');
+const pillarAnimationContext = pillarAnimation.getContext('2d');
+
+function drawMapFirePillar(centerX, topY, baseY, width) {
+  const height = baseY - topY;
+  if (height <= 0 || baseY <= 0 || topY >= field.height ||
+      centerX + width / 2 < 0 || centerX - width / 2 > field.width) return;
+  const textureWidth = firePillarTexture.naturalWidth;
+  const textureHeight = Math.ceil(height / width * textureWidth);
+  if (pillarAnimation.width !== textureWidth) pillarAnimation.width = textureWidth;
+  if (pillarAnimation.height !== textureHeight) pillarAnimation.height = textureHeight;
+  const animation = pillarAnimationContext;
+  animation.clearRect(0, 0, textureWidth, textureHeight);
+  animation.drawImage(firePillarTexture, 0, 0, textureWidth, textureHeight);
   const phase = time * 2 * Math.PI / 850;
-  const bands = 24;
-  draw.save();
-  for (let band = 0; band < bands; band++) {
-    const from = band / bands;
-    const to = (band + 1) / bands;
-    const rise = 1 - (from + to) / 2;
-    const turn = rise * 6 * Math.PI - phase;
-    const sway = Math.sin(turn) * width * 0.16 * Math.min(1, rise * 4);
-    const bandWidth = width * (0.86 + Math.cos(turn) * 0.14);
-    draw.globalAlpha = 0.82 + 0.18 * (1 + Math.cos(turn)) / 2;
-    draw.drawImage(firePillarTexture, 0, from * sourceHeight, sourceWidth, (to - from) * sourceHeight,
-      centerX - bandWidth / 2 + sway, baseY - height + from * height,
-      bandWidth, (to - from) * height);
+  animation.save();
+  animation.globalCompositeOperation = 'source-atop';
+  animation.beginPath();
+  for (let y = 0; y < textureHeight; y += 3) {
+    const turn = (textureHeight - y) / (textureWidth * 2.1) * 2 * Math.PI - phase;
+    const x = textureWidth * (0.5 + 0.32 * Math.sin(turn));
+    if (y === 0) animation.moveTo(x, y);
+    else animation.lineTo(x, y);
   }
-  draw.restore();
+  animation.lineWidth = textureWidth * 0.28;
+  animation.strokeStyle = '#ffd77742';
+  animation.stroke();
+  animation.lineWidth = textureWidth * 0.11;
+  animation.strokeStyle = '#fff4b56b';
+  animation.stroke();
+  animation.restore();
+  draw.drawImage(pillarAnimation, centerX - width / 2, topY, width, height);
 }
 
 function render() {
@@ -2013,7 +2025,7 @@ function render() {
   draw.imageSmoothingEnabled = true;
   if (game.pillar !== null && firePillarTexture.naturalWidth) {
     const base = game.surface(game.pillar, game.height, 0) ?? 0;
-    drawMapFirePillar(positionX(game.pillar), positionY(base), BODY * scale);
+    drawMapFirePillar(positionX(game.pillar), positionY(game.height), positionY(base), BODY * scale);
   }
   if (game.practice && game.phase === 'aim' && (game.practice.trajectory || game.practice.impact)) {
     const power = game.charging ? game.charge / CHARGE_SECONDS : active.previousPower ?? 1;
