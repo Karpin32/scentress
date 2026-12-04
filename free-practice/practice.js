@@ -2725,7 +2725,8 @@ const singleMode = singleQuery.get('mode');
 if (singleMode === 'ai' || singleMode === 'challenge') {
   const stage = Number(singleQuery.get('level') ?? NaN);
   const mapIds = singleMapIds(singleMode);
-  const tank = resolveSingleChoice(singleQuery.get('tank'), singleTankIds, characters.map((_, id) => id));
+  const randomTankIds = singleMode === 'challenge' ? singleTankIds : characters.map((_, id) => id);
+  const tank = resolveSingleChoice(singleQuery.get('tank'), singleTankIds, randomTankIds);
   const map = resolveSingleChoice(singleQuery.get('map') ?? 'random', mapIds, mapIds);
   const config = singleAiConfig(singleMode, stage);
   const selecting = singleMode === 'challenge' ? '../challenge/' : '../vs-ai/';
@@ -2734,7 +2735,8 @@ if (singleMode === 'ai' || singleMode === 'challenge') {
     window.gameFullscreen.navigate(selecting, true);
   } else {
     document.title = '센트리스 · ' + config.name;
-    const match = new SingleArena([tank, uniformIndex(characters.length)],
+    const opponent = resolveSingleChoice('random', singleTankIds, randomTankIds);
+    const match = new SingleArena([tank, opponent],
       Math.random, map, config, singleMode, stage);
     startArena(match);
     const exit = () => window.gameFullscreen.navigate(selecting);
