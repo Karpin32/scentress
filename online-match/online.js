@@ -179,6 +179,7 @@ function projectOnlineShot(shot, elapsed) {
   if (room.flightPreview?.source !== shot) {
     const preview = Object.create(game);
     preview.players = game.players.map(player => ({ ...player }));
+    preview.pickups = game.pickups.slice();
     preview.shot = {};
     preview.carve = () => {};
     preview.finishTurn = () => { preview.contact = true; };

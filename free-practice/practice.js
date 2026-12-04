@@ -256,9 +256,10 @@ class Arena {
       const type = PICKUP_TYPES[Math.floor(this.random() * PICKUP_TYPES.length)];
       if (this.random() < 0.2) {
         const x = PICKUP_WIDTH / 2 + this.random() * (WIDTH - PICKUP_WIDTH);
-        this.pickups.push({ type, x, y: this.height - PICKUP_HEIGHT / 2, vx: 0 });
+        this.pickups.push({ type, x, y: this.height - PICKUP_HEIGHT / 2, vx: 0, presenting: true });
       }
     }
+    if (this.phase === 'aim' && this.pickups.some(item => item.presenting)) this.phase = 'pickup-drop';
   }
 
   advancePickups(elapsed) {
@@ -278,6 +279,11 @@ class Arena {
           const nextY = item.y - 240 * dt;
           const landing = this.surface(item.x, item.y - halfHeight + CELL, nextY - halfHeight);
           item.y = landing === null ? nextY : landing + halfHeight;
+        } else {
+          if (item.presenting) {
+            item.landingView = (item.landingView ?? 0) + dt;
+            if (item.landingView >= 0.35) item.presenting = false;
+          }
         }
         const nearby = this.players.filter(player => player.hp > 0 && !player.fell)
           .map(player => ({ player, distance: Math.hypot(item.x - player.x, item.y - player.y - BODY * 0.35) }))
@@ -369,6 +375,7 @@ class Arena {
     } else {
       player.falling = true;
     }
+    if (player.falling) player.dropDirection = direction;
     player.x = nextX;
     player.move -= delta * cost;
   }
@@ -556,6 +563,11 @@ class Arena {
         return;
       }
       shot.boosted ||= this.inPillar(shot.x);
+      if (this.pickups?.length) {
+        const pickup = this.pickups.findIndex(item => Math.abs(shot.x - item.x) <= PICKUP_WIDTH / 2 &&
+          Math.abs(shot.y - item.y) <= PICKUP_HEIGHT / 2);
+        if (pickup >= 0) this.pickups.splice(pickup, 1);
+      }
       let hit = -1;
       for (let index = 0; index < this.players.length; index++) {
         const inside = this.insideBody(shot.x, shot.y, this.players[index]);
@@ -647,8 +659,16 @@ class Arena {
     this.craters.push(rough ? [x, y, radius, true] : [x, y, radius]);
   }
 
-  fall(player, elapsed) {
+  fall(player, elapsed, direction = 0) {
     if (!player.falling || player.fell) return;
+    if (direction && direction === player.dropDirection && player.move > 0) {
+      const distance = Math.min(player.move, 160 * elapsed);
+      const x = clamp(player.x + direction * distance, BODY / 2, WIDTH - BODY / 2);
+      if (!this.solid(x, player.y + CELL / 2)) {
+        player.move = Math.max(0, player.move - Math.abs(x - player.x));
+        player.x = x;
+      }
+    }
     player.fallSpeed = (player.fallSpeed ?? 0) + 750 * elapsed;
     const nextY = player.y - player.fallSpeed * elapsed;
     for (let y = Math.floor(player.y / CELL) * CELL; y >= nextY; y -= CELL) {
@@ -658,6 +678,7 @@ class Arena {
         player.slope = support.slope;
         player.falling = false;
         player.fallSpeed = 0;
+        delete player.dropDirection;
         return;
       }
     }
@@ -665,6 +686,7 @@ class Arena {
     if (nextY < 0) {
       player.fell = true;
       player.falling = false;
+      delete player.dropDirection;
     }
   }
 
@@ -677,12 +699,16 @@ class Arena {
   tick(elapsed, direction = 0, chargeRate = CHARGE_SECONDS / PLAYER_CHARGE_SECONDS) {
     if (this.result) return;
     this.advancePickups(elapsed);
+    if (this.phase === 'pickup-drop') {
+      if (!this.pickups.some(item => item.presenting)) this.phase = 'aim';
+      return;
+    }
     this.firingCue = Math.max(0, this.firingCue - elapsed);
     if (this.phase === 'aim') {
       const player = this.players[this.active];
       this.remaining = Math.max(0, this.remaining - elapsed);
       if (player.falling) {
-        this.fall(player, elapsed);
+        this.fall(player, elapsed, direction);
         if (player.fell) { this.finishTurn(); return; }
       } else if (this.charging) {
         this.charge = Math.min(CHARGE_SECONDS, this.charge + elapsed * chargeRate);
@@ -826,6 +852,7 @@ class PracticeArena extends Arena {
     const simulation = Object.create(Arena.prototype);
     Object.assign(simulation, this, {
       players: this.players.map(player => ({ ...player })), terrain: this.terrain.slice(), craters: [],
+      pickups: this.pickups.slice(),
       charging: true, charge: power * CHARGE_SECONDS, impacts: [],
     });
     const carve = simulation.carve;
@@ -1002,6 +1029,7 @@ function windPower(origin, face, radians, acceleration, targetX, targetY) {
 function evaluateAiShot(arena, position, target, angle, power, wind, level, tactical = false) {
   const precision = tactical || level >= 9;
   const simulation = Object.assign(Object.create(Arena.prototype), arena, {
+    pickups: arena.pickups?.slice(),
     players: [{ ...target }, { ...position, angle }], wind,
     charge: (precision ? gameChargePower(power) : power) * CHARGE_SECONDS,
     charging: true, craters: [], shot: null,
@@ -1800,7 +1828,7 @@ for (const button of document.querySelectorAll('[data-key]')) {
 }
 
 field.onpointerdown = event => {
-  if (!game || game.phase === 'flight') return;
+  if (!game || game.phase === 'flight' || game.phase === 'pickup-drop') return;
   if (practicePlacement !== null) {
     const bounds = field.getBoundingClientRect();
     const rotated = document.body.classList.contains('game-rotated');
@@ -1825,7 +1853,7 @@ field.onpointerdown = event => {
   drag = [event.clientX, event.clientY];
 };
 field.onpointermove = event => {
-  if (!dragging || game?.phase === 'flight') return;
+  if (!dragging || game?.phase === 'flight' || game?.phase === 'pickup-drop') return;
   const unit = viewWidth / field.clientWidth;
   const dx = event.clientX - drag[0];
   const dy = event.clientY - drag[1];
@@ -1903,8 +1931,10 @@ function render() {
   const active = displayPlayer(game.active);
   const shot = typeof onlineDisplayShot === 'function' ? onlineDisplayShot() : game.shot;
   const fallingIndex = game.players.findIndex(player => player.falling);
-  const target = shot ? battleProjectilePosition(shot, active)
-    : game.blast ?? (fallingIndex < 0 ? active : displayPlayer(fallingIndex));
+  const pickupFocus = game.phase === 'pickup-drop' && game.pickups.find(item => item.presenting);
+  if (pickupFocus) follow = true;
+  const target = pickupFocus || (shot ? battleProjectilePosition(shot, active)
+    : game.blast ?? (fallingIndex < 0 ? active : displayPlayer(fallingIndex)));
   if (follow) {
     cameraX = target.x - viewWidth / 2;
     cameraY = target.y - viewHeight * 0.43;
