@@ -239,7 +239,13 @@ class Arena {
     this.firingCue = 0;
     this.notice = '';
     this.players[this.active].move = WIDTH * this.players[this.active].character.movePercent / 100;
-    this.pillar = this.random() < 0.25 ? this.random() * (WIDTH - BODY) + BODY / 2 : null;
+    if (this.pillarRollTurn !== this.turn) {
+      this.pillarRollTurn = this.turn;
+      if (this.pillarThroughTurn !== this.turn) {
+        this.pillar = this.random() < 0.25 ? this.random() * (WIDTH - BODY) + BODY / 2 : null;
+        this.pillarThroughTurn = this.pillar === null ? null : this.turn + 1;
+      }
+    }
     const player = this.players[this.active];
     if (player.ritDamageTurns?.length) {
       const damage = 25 * player.ritDamageTurns.filter(turn => turn === this.turn).length;
@@ -1508,6 +1514,36 @@ let prediction;
 const ritDamageEffects = [null, null];
 const RIT_DAMAGE_FLASH_MS = 1500;
 const ritRedSprites = new WeakMap();
+const tankSpriteBounds = new WeakMap();
+
+function visibleTankBounds(sprite) {
+  if (tankSpriteBounds.has(sprite)) return tankSpriteBounds.get(sprite);
+  const width = sprite.naturalWidth;
+  const height = sprite.naturalHeight;
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext('2d', { willReadFrequently: true });
+  context.drawImage(sprite, 0, 0);
+  const pixels = context.getImageData(0, 0, width, height).data;
+  let left = width;
+  let top = height;
+  let right = 0;
+  let bottom = 0;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      if (pixels[(y * width + x) * 4 + 3] < 128) continue;
+      left = Math.min(left, x);
+      top = Math.min(top, y);
+      right = Math.max(right, x + 1);
+      bottom = Math.max(bottom, y + 1);
+    }
+  }
+  const bounds = right > left ? { left, top, right, bottom }
+    : { left: 0, top: 0, right: width, bottom: height };
+  tankSpriteBounds.set(sprite, bounds);
+  return bounds;
+}
 
 function ritRedSprite(sprite) {
   if (ritRedSprites.has(sprite)) return ritRedSprites.get(sprite);
@@ -1922,6 +1958,28 @@ function drawMingmingFireRing(scale, front) {
   draw.restore();
 }
 
+function drawMapFirePillar(centerX, baseY, width) {
+  const sourceWidth = firePillarTexture.naturalWidth;
+  const sourceHeight = firePillarTexture.naturalHeight;
+  const height = width * sourceHeight / sourceWidth;
+  const phase = time * 2 * Math.PI / 850;
+  const bands = 24;
+  draw.save();
+  for (let band = 0; band < bands; band++) {
+    const from = band / bands;
+    const to = (band + 1) / bands;
+    const rise = 1 - (from + to) / 2;
+    const turn = rise * 6 * Math.PI - phase;
+    const sway = Math.sin(turn) * width * 0.16 * Math.min(1, rise * 4);
+    const bandWidth = width * (0.86 + Math.cos(turn) * 0.14);
+    draw.globalAlpha = 0.82 + 0.18 * (1 + Math.cos(turn)) / 2;
+    draw.drawImage(firePillarTexture, 0, from * sourceHeight, sourceWidth, (to - from) * sourceHeight,
+      centerX - bandWidth / 2 + sway, baseY - height + from * height,
+      bandWidth, (to - from) * height);
+  }
+  draw.restore();
+}
+
 function render() {
   updateMask();
   const canvasHeight = Math.round(field.width * viewHeight / viewWidth);
@@ -1955,10 +2013,7 @@ function render() {
   draw.imageSmoothingEnabled = true;
   if (game.pillar !== null && firePillarTexture.naturalWidth) {
     const base = game.surface(game.pillar, game.height, 0) ?? 0;
-    const width = BODY * scale;
-    const height = width * firePillarTexture.naturalHeight / firePillarTexture.naturalWidth;
-    draw.drawImage(firePillarTexture, positionX(game.pillar) - width / 2,
-      positionY(base) - height, width, height);
+    drawMapFirePillar(positionX(game.pillar), positionY(base), BODY * scale);
   }
   if (game.practice && game.phase === 'aim' && (game.practice.trajectory || game.practice.impact)) {
     const power = game.charging ? game.charge / CHARGE_SECONDS : active.previousPower ?? 1;
@@ -2012,12 +2067,15 @@ function render() {
     const isKkayeong = player.character === characters[2];
     const tankSprite = tankSprites[characters.indexOf(player.character)];
     const hasTankSprite = tankSprite?.naturalWidth;
-    const spriteHeight = hasTankSprite ? 58.5 * tankSprite.naturalHeight / tankSprite.naturalWidth : 0;
+    const bounds = hasTankSprite ? visibleTankBounds(tankSprite) : null;
+    const unitsPerPixel = bounds ? 58.5 / (bounds.right - bounds.left) : 0;
+    const spriteHeight = bounds ? (bounds.bottom - bounds.top) * unitsPerPixel : 0;
     if (hasTankSprite) {
       draw.save();
       draw.scale(player.facing, 1);
       draw.drawImage(redFlash ? ritRedSprite(tankSprite) : tankSprite,
-        -26 * scale, (17.5 - spriteHeight) * scale, 58.5 * scale, spriteHeight * scale);
+        (-26 - bounds.left * unitsPerPixel) * scale, (17.5 - bounds.bottom * unitsPerPixel) * scale,
+        tankSprite.naturalWidth * unitsPerPixel * scale, tankSprite.naturalHeight * unitsPerPixel * scale);
       const lift = index === game.active ? shot?.cradleLift : undefined;
       if (isKkayeong && lift !== undefined) {
         draw.save();

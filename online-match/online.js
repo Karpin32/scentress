@@ -1,6 +1,6 @@
 
 const frameFields = ['active', 'turn', 'phase', 'remaining', 'charge', 'charging', 'firingCue',
-  'wind', 'pillar', 'shot', 'blast', 'notice', 'pause', 'result', 'pickups', 'pickupTurn',
+  'wind', 'pillar', 'pillarRollTurn', 'pillarThroughTurn', 'shot', 'blast', 'notice', 'pause', 'result', 'pickups', 'pickupTurn',
   'reconnectUsed', 'reconnectHandled', 'resigned', 'first', 'seriesRound'];
 
 function packArena(arena) {
