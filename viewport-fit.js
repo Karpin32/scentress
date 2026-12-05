@@ -36,6 +36,8 @@
   const button = document.getElementById('full');
   if (!button) return;
   const orientation = matchMedia('(orientation: portrait)');
+  let fullscreenDocument = document;
+  try { fullscreenDocument = window.parent.scentressFullscreenHost ?? document; } catch {}
   const storageKey = 'scentress.wide-screen';
   let wide = false;
   let leaving = false;
@@ -49,9 +51,9 @@
   }
 
   function refresh() {
-    const native = Boolean(document.fullscreenElement);
+    const native = Boolean(fullscreenDocument.fullscreenElement);
     document.body.classList.toggle('game-rotated', (wide || native) && orientation.matches);
-    const enter = !wide && !native || (wide && !native && !requestedHere && document.fullscreenEnabled);
+    const enter = !wide && !native || (wide && !native && !requestedHere && fullscreenDocument.fullscreenEnabled);
     const label = enter ? '전체화면' : '전체화면 닫기';
     button.setAttribute('aria-label', label);
     button.title = label;
@@ -59,22 +61,23 @@
   }
 
   async function toggle() {
-    const native = Boolean(document.fullscreenElement);
-    const canResume = wide && !native && !requestedHere && document.fullscreenEnabled;
+    const native = Boolean(fullscreenDocument.fullscreenElement);
+    const canResume = wide && !native && !requestedHere && fullscreenDocument.fullscreenEnabled;
     if ((wide || native) && !canResume) {
       setWide(false);
       requestedHere = false;
       screen.orientation?.unlock?.();
       refresh();
-      try { if (native) await document.exitFullscreen(); } catch {}
+      try { if (native) await fullscreenDocument.exitFullscreen(); } catch {}
+      refresh();
       return;
     }
     setWide(true);
     requestedHere = true;
     refresh();
     try {
-      await document.documentElement.requestFullscreen?.();
-      if (document.fullscreenElement && matchMedia('(pointer: coarse)').matches) {
+      await fullscreenDocument.documentElement.requestFullscreen?.();
+      if (fullscreenDocument.fullscreenElement && matchMedia('(pointer: coarse)').matches) {
         await screen.orientation?.lock?.('landscape');
       }
     } catch {}
@@ -89,14 +92,16 @@
 
   button.addEventListener('click', toggle);
   orientation.addEventListener('change', refresh);
-  document.addEventListener('fullscreenchange', () => {
-    if (nativeActive && !document.fullscreenElement && !leaving && !document.hidden) {
+  function fullscreenChanged() {
+    if (nativeActive && !fullscreenDocument.fullscreenElement && !leaving && !document.hidden) {
       setWide(false);
       requestedHere = false;
     }
-    nativeActive = Boolean(document.fullscreenElement);
+    nativeActive = Boolean(fullscreenDocument.fullscreenElement);
     refresh();
-  });
+  }
+  document.addEventListener('fullscreenchange', fullscreenChanged);
+  window.addEventListener('scentress-host-fullscreenchange', fullscreenChanged);
   document.addEventListener('click', event => {
     const link = event.target.closest('a[href]');
     if (link && (!link.target || link.target === '_self') &&
@@ -110,5 +115,5 @@
     refresh();
   });
   window.gameFullscreen = { toggle, navigate };
-  refresh();
+  fullscreenChanged();
 })();
