@@ -10,10 +10,13 @@
   </style>
 </head>
 <body>
-  <iframe id="game" src="screen.html" title="센트리스 게임" allowfullscreen></iframe>
+  <iframe id="game" title="센트리스 게임" allowfullscreen></iframe>
   <script>
     const game = document.getElementById('game');
     window.scentressFullscreenHost = document;
+    const route = new URLSearchParams(location.search).get('screen') ?? '';
+    const allowed = /^(challenge|challenge-setup|free-practice|modes|multi|online-match|shared-device|single|vs-ai|vs-ai-setup)\/(?:index\.html)?(?:[?#].*)?$/;
+    game.src = allowed.test(route) ? '../' + route : 'screen.html';
     document.addEventListener('fullscreenchange', () => {
       game.contentWindow.dispatchEvent(new Event('scentress-host-fullscreenchange'));
     });
