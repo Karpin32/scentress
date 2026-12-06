@@ -26,7 +26,8 @@ function mountClearList() {
   const clearRows = document.querySelector('#clearRows');
   const clearListStatus = document.querySelector('#clearListStatus');
   const clock = new Intl.DateTimeFormat('ko-KR', {
-    dateStyle: 'medium', timeStyle: 'medium', timeZone: 'Asia/Seoul',
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Seoul',
   });
   let currentRequest = 0;
   async function refreshClears() {
@@ -40,7 +41,10 @@ function mountClearList() {
       for (const { nickname, clearedAt } of entries) {
         const row = clearRows.insertRow();
         row.insertCell().textContent = nickname;
-        row.insertCell().textContent = clock.format(clearedAt);
+        const { year, month, day, hour, minute } = Object.fromEntries(
+          clock.formatToParts(clearedAt).map(({ type, value }) => [type, value]),
+        );
+        row.insertCell().textContent = year + '.' + month + '.' + day + ' ' + hour + ':' + minute;
       }
       clearListStatus.textContent = entries.length ? '' : '아직 등록된 기록이 없어요.';
     } catch {
