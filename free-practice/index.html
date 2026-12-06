@@ -292,6 +292,9 @@ main.battle #practiceHint { position:absolute; bottom:21%; left:50%; transform:t
 .meter-track { height:clamp(6px,1.15cqw,16px); position:relative; background:#151326; border:1px solid #8b80a5; border-radius:4px }
 .meter-track b { display:block; height:100%; width:0; border-radius:3px; background:#b28b42 }
 #battlePowerFill { background:#4f91ce }
+#clearRecordForm { display:grid; gap:5px; font-size:clamp(12px,2.3vh,16px) }
+#clearNickname { width:min(100%,12em); min-width:0; padding:4px 7px; font-size:16px; user-select:text; -webkit-user-select:text }
+#clearRecordForm button { padding:4px 9px }
 #battleHpFill { background:#599d67 }
 .meter-track .tick { position:absolute; bottom:100%; height:4px; width:1px; background:#cec4df }
 #powerTargetRow { touch-action:none; cursor:crosshair }
@@ -559,7 +562,7 @@ main[data-mode] .tank, main[data-mode] .random-opponent, main[data-mode] .map-ar
 [data-practice-only] #setupPanel .practice-back::after {background:#f1f3f7}
 .practice-card[data-card="practiceLeft"] {left:10.6%;width:21.6%}
 .practice-card[data-card="practiceMap"] {left:32.0%;width:36.0%}
-.practice-card[data-card="practiceRight"] {left:68.0%;width:21.6%}</style>
+.practice-card[data-card="practiceRight"] {left:68.0%;width:21.6%}</style><link rel="stylesheet" href="../challenge-clear-list.css"><script type="module" src="../challenge-clear-list.mjs"></script>
 <main data-practice-only>
 <header><h1>센트리스 <span>· 자유연습</span></h1><div class="header-actions"><button id="full" class="fullscreen-toggle" type="button" aria-label="전체화면"><span aria-hidden="true">⛶</span></button><button id="chatToggle" type="button" hidden aria-label="채팅 이모티콘">💬</button><button id="leaveMatch" type="button" hidden>나가기</button></div></header>
 <div id="battleChat" hidden aria-label="채팅 이모티콘"><button type="button">😊</button> <button type="button">👍</button> <button type="button">🎉</button></div>
@@ -598,6 +601,14 @@ main[data-mode] .tank, main[data-mode] .random-opponent, main[data-mode] .map-ar
         <p id="rematchStatus" role="status"></p>
         <button class="primary" id="rematchOffer" type="button">재대결 신청</button>
       </div>
+      <form id="clearRecordForm" hidden>
+        <label for="clearNickname">공개 클리어 명단에 남길 닉네임</label>
+        <div class="actions">
+          <input id="clearNickname" name="nickname" maxlength="20" required autocomplete="nickname" autocapitalize="off">
+          <button type="submit">기록 남기기</button>
+        </div>
+        <p id="clearRecordStatus" role="status"></p>
+      </form>
       <button id="replay">캐릭터 선택으로</button>
     </div>
   </div>

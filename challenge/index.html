@@ -177,7 +177,8 @@ main.challenge-scenery, main[data-mode=challenge] {
   display:flex;justify-content:center;align-items:center;
   background:none;text-shadow:none;pointer-events:none;
 }
-</style><script defer src="../viewport-fit.js"></script><main class="challenge-scenery" aria-label="챌린지 단계 선택"><div class="menu-decoration" aria-hidden="true" style="--menu-art:url(../scentress-challenge-stage-final.png)"><span class="start-rim" style="inset:81.579% 40.000% 9.211% 40.000%"></span><span class="slate-trim start-art" style="clip-path:inset(82.895% 41.000% 10.526% 41.000% round 1.50cqw)"></span></div><h1 class="heading"><img class="challenge-heading-art" src="challenge-title.png" alt="챌린지"></h1><section class="grid"><button type="button" class="tile" data-level="1" aria-pressed="false"><img src="https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/a7/bd/34/a7bd3420-de02-6bdc-f40f-6a75764a9a3f/cover_KM0019543_1.jpg/192x192bb.jpg" alt=""><strong>1</strong><span>YoYo</span><b class="stage-state"></b></button>
+
+</style><link rel="stylesheet" href="../challenge-clear-list.css"><script type="module" src="../challenge-clear-list.mjs"></script><script defer src="../viewport-fit.js"></script><main class="challenge-scenery" aria-label="챌린지 단계 선택"><div class="menu-decoration" aria-hidden="true" style="--menu-art:url(../scentress-challenge-stage-final.png)"><span class="start-rim" style="inset:81.579% 40.000% 9.211% 40.000%"></span><span class="slate-trim start-art" style="clip-path:inset(82.895% 41.000% 10.526% 41.000% round 1.50cqw)"></span></div><h1 class="heading"><img class="challenge-heading-art" src="challenge-title.png" alt="챌린지"></h1><section class="grid"><button type="button" class="tile" data-level="1" aria-pressed="false"><img src="https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/a7/bd/34/a7bd3420-de02-6bdc-f40f-6a75764a9a3f/cover_KM0019543_1.jpg/192x192bb.jpg" alt=""><strong>1</strong><span>YoYo</span><b class="stage-state"></b></button>
 <button type="button" class="tile" data-level="2" aria-pressed="false"><img src="https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/f3/e6/7c/f3e67cb1-c445-6906-fa76-a16b8f7c9b17/8804775349089.jpg/192x192bb.jpg" alt=""><strong>2</strong><span>Re:Scene</span><b class="stage-state"></b></button>
 <button type="button" class="tile" data-level="3" aria-pressed="false"><img src="https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/43/0b/4c/430b4c8e-3cb8-da27-648f-435ec3b391a6/8804775334160.jpg/192x192bb.jpg" alt=""><strong>3</strong><span>SCENEDROME</span><b class="stage-state"></b></button>
 <button type="button" class="tile" data-level="4" aria-pressed="false"><img src="https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/b6/72/c9/b672c9d1-e8a1-4def-363e-dc0e86042761/cover_KM0020943_1.jpg/192x192bb.jpg" alt=""><strong>4</strong><span>Glow up</span><b class="stage-state"></b></button>
@@ -188,7 +189,8 @@ main.challenge-scenery, main[data-mode=challenge] {
 <button type="button" class="tile" data-level="9" aria-pressed="false"><img src="https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/b3/df/b7/b3dfb7ba-715f-1f5a-5528-eb82acd5225a/888272191394_Cover.jpg/192x192bb.jpg" alt=""><strong>9</strong><span>Pulse</span><b class="stage-state"></b></button>
 <button type="button" class="tile" data-level="10" aria-pressed="false"><img src="../scentress-challenge-mystery.png" alt=""><strong>10</strong><span>???</span><b class="stage-state"></b></button></section><button id="full" class="fullscreen-toggle" type="button" aria-label="전체화면"><span aria-hidden="true">⛶</span></button>
 <a class="hotspot back" href="../single/" aria-label="싱글 메뉴로"></a>
-<button type="button" class="hotspot stage-start" id="stageStart" aria-label="START" disabled></button></main>
+<button type="button" class="hotspot stage-start" id="stageStart" aria-label="START" disabled></button>
+</main>
 <script type="module">
 import { clearedStage, browserProgressStorage } from '../single-progress.mjs';
 const start = document.querySelector('#stageStart');
@@ -210,5 +212,6 @@ for (const tile of tiles) tile.onclick = () => { selected = tile; refresh(); };
 start.onclick = () => { if (selected) window.gameFullscreen.navigate('../challenge-setup/?level=' + selected.dataset.level); };
 addEventListener('pageshow', refresh);
 refresh();
+
 </script></html>
 

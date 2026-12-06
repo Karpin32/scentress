@@ -2303,7 +2303,36 @@ function frame(now) {
   if (game?.result && ritDamageEffects.some(effect => effect && now - effect.started < RIT_DAMAGE_FLASH_MS)) render();
   requestAnimationFrame(frame);
 }
+function showClearRecord(stage, clearedAt) {
+  const form = get('clearRecordForm');
+  if (!form) return;
+  form.hidden = stage < 6 || stage > 10;
+  if (form.hidden) return;
+
+  form.reset();
+  const input = get('clearNickname');
+  const button = form.querySelector('button');
+  const status = get('clearRecordStatus');
+  status.textContent = '';
+  input.disabled = button.disabled = false;
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const nickname = input.value.trim();
+    if (!nickname || input.disabled) return;
+    input.disabled = button.disabled = true;
+    status.textContent = '기록 저장 중…';
+    try {
+      const { saveClear } = await import('../challenge-records.mjs');
+      const saved = await saveClear(stage, nickname, clearedAt);
+      status.textContent = saved ? '공개 명단에 기록했어요.' : '이 단계의 기록을 이미 남겼어요.';
+    } catch {
+      status.textContent = '기록을 저장하지 못했어요. 다시 시도해 주세요.';
+      input.disabled = button.disabled = false;
+    }
+  };
+}
 function showMatchResult() {
+  showClearRecord(game.single?.mode === 'challenge' && game.result === 'left' ? game.single.stage : 0, Date.now());
   music.pause();
   get('music').textContent = '음악 켜기';
   const winner = game.result === 'left' ? '1' : '2';

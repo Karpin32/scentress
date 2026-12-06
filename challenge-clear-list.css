@@ -1,0 +1,16 @@
+.clear-open { position:absolute; right:7%; top:5%; z-index:4; font-size:clamp(10px,1.6cqw,18px); cursor:pointer; }
+.clear-overlay { position:absolute; inset:0; z-index:10; display:grid; place-items:center; background:#171122a8; }
+.clear-overlay[hidden] { display:none; }
+.clear-panel { box-sizing:border-box; width:min(90%,560px); max-height:88%; overflow:auto; overscroll-behavior:contain;
+  padding:clamp(8px,2cqw,22px); border:2px solid #c9bddf; border-radius:15px; background:#292237; color:#fff7ff; text-align:left; }
+.clear-panel header { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; }
+.clear-panel h2 { margin:0; font-size:clamp(15px,2.2cqw,25px); }
+.clear-panel button,.clear-panel select,.clear-open { color:#fff4fb; background:#433656; border:1px solid #baa6d4; border-radius:7px; padding:4px 8px; }
+.clear-panel table { width:100%; border-collapse:collapse; font-size:clamp(11px,1.6cqw,17px); }
+.clear-panel td,.clear-panel th { padding:.35em .25em; border-bottom:1px solid #655878; overflow-wrap:anywhere; vertical-align:top; }
+.clear-panel td:last-child { white-space:nowrap; }
+main.battle .header-actions .clear-open {
+  position:static;
+  font-size:clamp(10px,1.5cqw,17px);
+  padding-inline:clamp(4px,.75cqw,12px);
+}
