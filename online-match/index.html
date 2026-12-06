@@ -269,6 +269,14 @@ main.battle #controls { margin:0; display:grid; grid-template-columns: 1.2fr .65
 #controls > div { min-width:0; min-height:0 }
 #controls button { color:#fff; touch-action:none; min-height:0; padding:0 }
 #controls #music { position:absolute; left:4px; top:4px; padding:2px 5px; font-size:10px; z-index:2 }
+@media (pointer:coarse), (max-width:900px) {
+  main.battle #controls #music {
+    top:auto;
+    bottom:calc(100% + clamp(8px,1.8cqw,28px));
+    min-height:26px;
+    white-space:nowrap;
+  }
+}
 #controls #practiceSettingsButton { padding:1px 3px; font-size:clamp(10px,1.3cqw,16px); line-height:1.15; white-space:nowrap }
 main.battle #practiceHint { position:absolute; bottom:21%; left:50%; transform:translateX(-50%); z-index:5; background:#281e3c; border-radius:8px; padding:6px 12px; }
 .angle-unit { display:flex; flex-direction:column; justify-content:end; align-items:center; position:relative }
@@ -286,9 +294,9 @@ main.battle #practiceHint { position:absolute; bottom:21%; left:50%; transform:t
 #battlePowerFill { background:#4f91ce }
 #battleHpFill { background:#599d67 }
 .meter-track .tick { position:absolute; bottom:100%; height:4px; width:1px; background:#cec4df }
-#battlePower { touch-action:none; cursor:crosshair }
+#powerTargetRow { touch-action:none; cursor:crosshair }
 #targetPower,#lastPower { position:absolute; width:0; height:0; margin-left:-4px; border-inline:4px solid transparent; pointer-events:none }
-#targetPower { bottom:100%; border-top:6px solid #ef555a }
+#targetPower { bottom:100%; margin-left:-8px; border-inline-width:8px; border-top:12px solid #ef555a }
 #lastPower { top:100%; border-bottom:6px solid #fff }
 .arrow-pad { display:grid; gap:3px; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); align-self:stretch }
 .arrow-pad button { background:#385883; border:1px solid #829fc2; box-shadow:0 2px #1b3050; min-width:0; border-radius:5px }
@@ -679,7 +687,7 @@ body [data-multi-setup="online-match"] .stage.setup-open #setupPanel:not(:has(#r
   <div id="tankPortrait"></div>
   <div class="battle-meters">
     <label><span class="meter-label health">체력</span><span class="meter-track" id="battleHp"><b id="battleHpFill"></b></span></label>
-    <label><span class="meter-label power-label">파워</span><span class="meter-track" id="battlePower" aria-label="목표 파워"><b id="battlePowerFill"></b><i id="targetPower" hidden></i><i id="lastPower" hidden></i></span></label>
+    <label id="powerTargetRow"><span class="meter-label power-label">파워</span><span class="meter-track" id="battlePower" aria-label="목표 파워"><b id="battlePowerFill"></b><i id="targetPower" hidden></i><i id="lastPower" hidden></i></span></label>
     <label><span class="meter-label movement">이동</span><span class="meter-track"><b id="battleMoveFill"></b></span></label>
   </div>
   <div class="arrow-pad">

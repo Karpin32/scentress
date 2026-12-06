@@ -2358,6 +2358,7 @@ const gyaruBreadSprite = battleAssets.bread;
 const tteokbokkiSprite = battleAssets.tteokbokki;
 const localHudAngle = get('angleDial').getContext('2d');
 const battlePower = get('battlePower');
+const powerTargetRow = get('powerTargetRow');
 const battlePortrait = get('tankPortrait');
 for (const [id, marks] of [['battleHp', [25, 50, 75]], ['battlePower', [10,20,30,40,50,60,70,80,90]]]) {
   for (const mark of marks) {
@@ -2390,13 +2391,13 @@ function markPower(event) {
 }
 const powerTargets = [null, null];
 let dialKey;
-battlePower.onpointerdown = event => {
+powerTargetRow.onpointerdown = event => {
   powerPointer = event.pointerId;
-  battlePower.setPointerCapture(powerPointer);
+  powerTargetRow.setPointerCapture(powerPointer);
   markPower(event);
 };
-battlePower.onpointermove = event => { if (event.pointerId === powerPointer) markPower(event); };
-battlePower.onlostpointercapture = () => { powerPointer = undefined; };
+powerTargetRow.onpointermove = event => { if (event.pointerId === powerPointer) markPower(event); };
+powerTargetRow.onlostpointercapture = () => { powerPointer = undefined; };
 function renderBattleHud(timer) {
   const index = battleHudPlayerIndex();
   const player = typeof onlineDisplayPlayer === 'function' ? onlineDisplayPlayer(index) : game.players[index];
