@@ -261,7 +261,7 @@ class Arena {
     if (!this.result && this.phase === 'aim' && this.pickupTurn !== this.turn) {
       this.pickupTurn = this.turn;
       const type = PICKUP_TYPES[Math.floor(this.random() * PICKUP_TYPES.length)];
-      if (this.random() < 0.2) {
+      if (this.random() < 0.15) {
         const x = PICKUP_WIDTH / 2 + this.random() * (WIDTH - PICKUP_WIDTH);
         this.pickups.push({ type, x, y: this.height - PICKUP_HEIGHT / 2, vx: 0, presenting: true });
       }
