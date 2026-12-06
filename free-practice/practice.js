@@ -1492,6 +1492,8 @@ const kkayeongTankSprite = new Image();
 kkayeongTankSprite.src = '../free-practice/assets/scentress-kkayeong-tank-sprite.png';
 const firePillarTexture = new Image();
 firePillarTexture.src = '../free-practice/assets/scentress-fire-pillar-texture.png';
+const lightstickTrailSprite = new Image();
+lightstickTrailSprite.src = '../free-practice/assets/rescene-lightstick-v2.png';
 const colors = ['#75c5ff', '#ff8d99'];
 const keys = new Set();
 const aliases = { KeyA: 'ArrowLeft', KeyD: 'ArrowRight', KeyW: 'ArrowUp', KeyS: 'ArrowDown' };
@@ -2583,20 +2585,25 @@ function roundVisualsReset() {
 const pillarShotTrails = new Map();
 
 function drawPillarShotEffect(shot, pose, key, x, y, scale) {
-  if (!shot.boosted || shot.cradleLift !== undefined || !firePillarTexture.naturalWidth) return;
+  if (!shot.boosted || shot.cradleLift !== undefined || !lightstickTrailSprite.naturalWidth) return;
   const trail = pillarShotTrails.get(key) ?? [];
   pillarShotTrails.set(key, trail);
   if (shot.age < (trail.at(-1)?.age ?? 0)) trail.length = 0;
+
+  const spacing = 52;
   const last = trail.at(-1);
-  if (!last || Math.hypot(pose.x - last.x, pose.y - last.y) >= 10) {
-    trail.push({ x: pose.x, y: pose.y, age: shot.age, angle: Math.atan2(-shot.vy, shot.vx) + Math.PI / 2 });
+  if (!last || Math.hypot(pose.x - last.x, pose.y - last.y) >= spacing) {
+    trail.push({ x: pose.x, y: pose.y, age: shot.age, tilt: shot.vx >= 0 ? 0.38 : -0.38 });
   }
-  while (trail.length && shot.age - trail[0].age > 0.22) trail.shift();
+
+  const lifetime = 0.36;
+  while (trail.length && shot.age - trail[0].age > lifetime) trail.shift();
   draw.save();
   for (const point of trail) {
-    const freshness = 1 - (shot.age - point.age) / 0.22;
-    draw.globalAlpha = Math.max(0, freshness) * 0.72;
-    drawProjectileImage(firePillarTexture, x(point.x), y(point.y), (4 + freshness * 5) * scale, point.angle);
+    const strength = 1 - (shot.age - point.age) / lifetime;
+    draw.globalAlpha = 0.95 * strength;
+    drawProjectileImage(lightstickTrailSprite, x(point.x), y(point.y),
+      Math.max(12, 22 * scale) * (0.78 + 0.22 * strength), point.tilt);
   }
   draw.restore();
 }
