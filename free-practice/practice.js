@@ -282,7 +282,9 @@ class Arena {
         const ground = this.surface(item.x, item.y - halfHeight + CELL, 0);
         if (ground === null || ground < item.y - halfHeight - 0.1) {
           item.vx = clamp(item.vx + this.wind / 100 * MAX_WIND_ACCELERATION * dt, -200, 200);
-          item.x = clamp(item.x + item.vx * dt, PICKUP_WIDTH / 2, WIDTH - PICKUP_WIDTH / 2);
+          const nextX = clamp(item.x + item.vx * dt, PICKUP_WIDTH / 2, WIDTH - PICKUP_WIDTH / 2);
+          item.x = this.pickupWallX(item, nextX);
+          if (item.x !== nextX) item.vx = 0;
           const nextY = item.y - PICKUP_FALL_SPEED * dt;
           const landing = this.surface(item.x, item.y - halfHeight + CELL, nextY - halfHeight);
           item.y = landing === null ? nextY : landing + halfHeight;
@@ -303,6 +305,29 @@ class Arena {
         return item.y > -halfHeight;
       });
     }
+  }
+
+  pickupWallX(item, nextX) {
+    const direction = Math.sign(nextX - item.x);
+    if (!direction) return nextX;
+
+    const halfWidth = PICKUP_WIDTH / 2;
+    const edge = item.x + direction * halfWidth;
+    const nextEdge = nextX + direction * halfWidth;
+    const epsilon = 0.001;
+    const firstColumn = Math.floor((edge + direction * epsilon) / CELL);
+    const lastColumn = Math.floor((nextEdge + direction * epsilon) / CELL);
+    const bottomRow = Math.floor((item.y - PICKUP_HEIGHT / 2 + epsilon) / CELL);
+    const topRow = Math.floor((item.y + PICKUP_HEIGHT / 2 - epsilon) / CELL);
+    for (let column = firstColumn; direction * (column - lastColumn) <= 0; column += direction) {
+      for (let row = bottomRow; row <= topRow; row++) {
+        if (!this.solid((column + 0.5) * CELL, (row + 0.5) * CELL)) continue;
+        const wall = (column + (direction < 0 ? 1 : 0)) * CELL;
+        const contactX = wall - direction * halfWidth;
+        return direction > 0 ? Math.max(item.x, contactX) : Math.min(item.x, contactX);
+      }
+    }
+    return nextX;
   }
 
   solid(x, y) {
