@@ -10,13 +10,13 @@
 .clear-panel td,.clear-panel th { padding:.35em .25em; border-bottom:1px solid #655878; overflow-wrap:anywhere; vertical-align:top; }
 .clear-panel :is(th,td):last-child {
   box-sizing:border-box;
-  width:16.5ch;
+  width:12em;
   border-left:1px solid #655878;
   padding-left:.7em;
 
   font-variant-numeric:tabular-nums;
 }
-.clear-panel td:last-child { white-space:nowrap; }
+.clear-panel :is(th,td):last-child { white-space:nowrap; }
 main.battle .header-actions .clear-open {
   position:static;
   font-size:clamp(10px,1.5cqw,17px);
